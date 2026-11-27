@@ -31,7 +31,7 @@ const provider=env.AI_PROVIDER||'local';if(!['local','openai'].includes(provider
 const profileFile=path.join(dataDir,'game-profile.json');
 let gameProfile=validateProfile(fs.existsSync(profileFile)?JSON.parse(fs.readFileSync(profileFile,'utf8')).profile:'general');
 const captureResolution=()=>provider==='local'?{width:1920,height:1080}:{};
-const analysisConfig=()=>({provider,gameProfile,ocrPython:env.LOCAL_OCR_PYTHON,localToken:env.CATCHUP_LOCAL_TOKEN,key:provider==='openai'?env.OPENAI_API_KEY:undefined,model:provider==='local'?'Qwen3-VL-4B-Instruct':env.OPENAI_MODEL||'gpt-5.4-mini',localBase:env.LOCAL_AI_URL||'http://127.0.0.1:8090',whisperBin:env.WHISPER_BIN,whisperModel:env.WHISPER_MODEL,speechLanguage:env.LOCAL_SPEECH_LANGUAGE||'auto',budget,inputPrice:provider==='local'?0:inputPrice,outputPrice:provider==='local'?0:outputPrice,dataDir,speechModel:provider==='local'?'whisper-small-local':env.SPEECH_MODEL||'gpt-transcribe',speechPrice:provider==='local'?0:speechPrice});
+const analysisConfig=()=>({provider,gameProfile,ocrPython:env.LOCAL_OCR_PYTHON,localToken:env.CATCHUP_LOCAL_TOKEN,key:provider==='openai'?env.OPENAI_API_KEY:undefined,model:provider==='local'?'Qwen3-VL-4B-Instruct':env.OPENAI_MODEL||'gpt-5.4-mini',localBase:env.LOCAL_AI_URL||'http://127.0.0.1:8090',whisperBin:env.WHISPER_BIN,whisperModel:env.WHISPER_MODEL,whisperVADModel:env.WHISPER_VAD_MODEL,speechGPU:env.LOCAL_SPEECH_GPU==='1',speechLanguage:env.LOCAL_SPEECH_LANGUAGE||'auto',budget,inputPrice:provider==='local'?0:inputPrice,outputPrice:provider==='local'?0:outputPrice,dataDir,speechModel:provider==='local'?path.basename(env.WHISPER_MODEL||'unconfigured-local'):env.SPEECH_MODEL||'gpt-transcribe',speechPrice:provider==='local'?0:speechPrice});
 if(provider==='local')localEndpoint(analysisConfig().localBase,'/health');
 const aiReady=()=>provider==='local'||!!env.OPENAI_API_KEY;
 if(publicUrl && (!/^https:\/\//.test(publicUrl)||publicUrl.length>180)) throw Error('PUBLIC_RECAP_URL must be HTTPS and <=180 characters');
@@ -242,7 +242,7 @@ const server=http.createServer(async(req,res)=>{
       if(url.pathname==='/api/local/obs-audio')return json(res,{settings:obsAudioConfig,pluginReady:obsAudioPluginReady,...obsAudio.status()});
       if(url.pathname==='/api/local/health'){
         let ready=false;try{ready=(await fetch(localEndpoint(analysisConfig().localBase,'/health'),{headers:env.CATCHUP_LOCAL_TOKEN?{Authorization:'Bearer '+env.CATCHUP_LOCAL_TOKEN}:{},redirect:'error',signal:AbortSignal.timeout(2000)})).ok;}catch{}
-        return json(res,{provider,ready,gameProfile,ocrReady:fs.existsSync(path.join(root,'local-runtime','ocr-packages','rapidocr_onnxruntime')),speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),model:analysisConfig().model,obs:connections.obs});
+        return json(res,{provider,ready,gameProfile,ocrReady:fs.existsSync(path.join(root,'local-runtime','ocr-packages','rapidocr_onnxruntime')),speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),speechModel:analysisConfig().speechModel,speechGPU:analysisConfig().speechGPU,speechLanguage:analysisConfig().speechLanguage,vadReady:!!env.WHISPER_VAD_MODEL&&fs.existsSync(env.WHISPER_VAD_MODEL),model:analysisConfig().model,obs:connections.obs});
       }
     }
     if(url.pathname==='/api/layout'||url.pathname.startsWith('/api/media/')){

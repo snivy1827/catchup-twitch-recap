@@ -17,9 +17,11 @@ npm run setup-local
 npm start
 ```
 
-The Chinese Windows launchers provide the same steps. Initial model downloads are approximately 3.5 GB; NVIDIA tools add approximately 0.8 GB. No application npm install is needed.
+The Chinese Windows launchers provide the same steps. Initial downloads are approximately 3.5 GB, or 5.6 GB with NVIDIA tools and the more accurate Whisper Large-v3-Turbo speech model. No application npm install is needed. When updating, run setup again before starting.
 
 Keep the launcher open and visit **http://localhost:3030/local**. Wait for the model to become ready. Close the launcher to stop the service.
+
+The control page shows the active speech model, GPU/CPU and language. NVIDIA installations automatically use local Turbo; other configurations retain Whisper small on CPU. Chinese is the default. For other languages, set `LOCAL_SPEECH_LANGUAGE=auto` in .env and restart. See the advanced guide.
 
 For small HUD text such as levels, health and rounds, install **Python 3.12 x64 with pip**, then run:
 
@@ -61,8 +63,8 @@ Select an existing microphone source for broadcaster speech, or a media source c
 ## Improve your results
 
 - On **Recording / game region**, select the complete game picture and mask overlapping facecam, chat and alerts. Region selection is manual.
-- Select a matching HUD profile on the control page and apply it. Profiles cover TFT, Pokémon Legends: Arceus and Monster Hunter. Use **General** when your layout does not match.
-- Only supported, readable fields are reported. General mode classifies scenes without numeric HUD readings.
+- Use **General** when switching games; it needs no game-specific profile. Adjust the crop when the stream layout changes. For specific numeric fields, select a matching TFT, Pokémon Legends: Arceus or Monster Hunter HUD profile.
+- General mode estimates scenes such as menus, exploration, combat, puzzles and management, and selects literal OCR text with screenshot evidence. Unlabelled numbers and unclear text are omitted. It does not infer numeric meanings, quest progress or victories, or understand every game's rules.
 - Inspect referenced screenshots. Speech highlights select exact transcript excerpts with interval references; they cannot freely invent actions or causes. Transcription can still be wrong. Mixed audio may contain game dialogue, teammates and the broadcaster; speaker identity is unverified and speech does not establish game events.
 - Use the review section on the full control page to correct or hide observations.
 

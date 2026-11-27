@@ -1,6 +1,6 @@
 # Meaningful work during Global AI Builder’s Challenge
 
-Work date: November 27, 2026, Asia/Taipei. Status: local v0.3 review build; not submitted.
+Work dates: November 27–28, 2026, Asia/Taipei. Status: local v0.7 review build; not submitted. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
 
 ## Before the event
 
@@ -13,13 +13,13 @@ v0.1 already sampled a selected OBS source, sent ordered images to a vision mode
 3. **Time-away recap:** 5/10/20-minute history windows in the viewer UI, JSON routes, local reply previews, Twitch command parsing and portable static snapshots. Queries reuse analyzed observations; they do not trigger a model request.
 4. **Evidence and limitations:** all retained referenced frames are inspectable; expired evidence and observation gaps are explained; no-observation windows do not assert that nothing happened.
 5. **Reproducible evaluation:** original controlled visual scenes with an independent expectation manifest, an opt-in local test input route through the production analysis pipeline, real model outputs saved before editing, new regression checks and a browser interaction recording.
-6. **Normal stream-recording inputs:** local recording import, bounded sampling, manually selected game regions and overlapping overlay masks, processed-frame preview, optional selected-track transcription, separately attributed speech context, editable speech categories, private transcript audit, silence bypass and visual-only fallback. See STREAM_RECORDING.md. This is completed-recording analysis; live OBS audio is still outside the build.
+6. **Normal stream inputs:** local recording import, bounded sampling, manual game regions/overlay masks, processed-frame preview, selected-track transcription, separately attributed speech context, editable categories and private transcript audit. The optional OBS 33 native filter now provides opt-in selected-source real-time audio; it does not open a microphone automatically.
 
 A source-only starting snapshot with SHA-256 hashes was saved locally before edits. It contains no credentials or session data. New source changes can be compared with that snapshot. All AI-assisted implementation remains subject to owner review; do not describe the owner as the independent author of every line.
 
 ## Deliberately outside this version
 
-Live OBS audio capture, automatic layout recognition, speaker separation/identification, multi-platform accounts, automated public hosting, bot-account identity redesign, on-air testing, public Twitch messages, a commercial-game accuracy benchmark, and measured audience outcomes. This is an extension of an existing prototype, not a claim to have invented AI stream summaries.
+Automatic layout recognition, speaker separation/identification, multi-platform accounts, automated public hosting, bot-account identity redesign, on-air testing, public Twitch messages, a representative commercial-game accuracy benchmark, and measured audience outcomes. This is an extension of an existing prototype, not a claim to have invented AI stream summaries.
 
 ## v0.3.1 local patch
 
@@ -34,3 +34,11 @@ Owner approved spectator installation and local free models. Added a Chromium MV
 ## v0.4.1 — README and free-launch credential isolation
 
 Replaced mixed-version English/Traditional Chinese READMEs with the current installation and honest validation status. The free launcher now imports only whitelisted integration settings from .env, strips inherited OPENAI_* variables from child processes, and remains forced to local. npm start now uses that launcher; npm run demo is the no-model fixture. Added a regression check for inherited/file cloud credentials and provider overrides. Source publication was authorized to the existing repository; no new repository, video upload or contest submission was authorized by that request.
+
+## v0.5–v0.7 — Local accuracy and actual OBS verification
+
+- Added conservative local OCR profiles, per-frame citations, withdrawal of corrected readings and no stale HUD carry-over. General mode now handles scene estimates and literal text across games, with bounded OCR selection and exclusion of unlabelled numeric strings/control labels.
+- Added an optional GPL native OBS pre-mute audio filter with explicit source selection, bounded authenticated loopback PCM, loss accounting, pause cleanup and preserved mute/monitoring settings. The helper/extension remain MIT.
+- Speech highlights now select exact transcript spans. A referenced transcript can still be wrong; no free-form rewrite into game actions or causes is allowed.
+- Compared small, SenseVoice and Large Turbo locally. Supported NVIDIA installs now choose Large-v3-Turbo Q5 GPU and reserve memory by partially offloading vision to CPU. Whole-clip speech detection skips speech-free input without trimming short utterances. CPU small remains available with different quality/performance.
+- Expanded private authorized recording and installed-OBS tests. Published metadata in LOCAL_VERIFICATION.json distinguishes tiny read-speech CER, same-set visual regression, installed-OBS replay acceptance and unverified on-air/two-hour conditions. Media and raw transcripts remain outside the source package.

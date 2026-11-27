@@ -1,5 +1,5 @@
 // Layout-specific, conservative OCR readings. No game facts come from model prose.
-export const SCENES={map:'地圖',menu:'選單／紀錄',battle:'戰鬥',exploration:'探索',preparation:'準備',unknown:'無法確認'};
+export const SCENES={map:'地圖',menu:'選單／紀錄',battle:'戰鬥',exploration:'探索',preparation:'準備',dialogue:'對話',puzzle:'解謎／棋盤',driving:'駕駛／競速',building:'建造／經營',cutscene:'過場',gameplay:'遊戲操作',loading:'載入',result:'結果介面（結果尚未核對）',unknown:'無法確認'};
 export const SCENE_SCHEMA={type:'object',additionalProperties:false,required:['scene'],properties:{scene:{type:'string',enum:Object.keys(SCENES)}}};
 function bounds(l){
  if(!Array.isArray(l.box)||l.box.length!==4||l.box.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>1)))return null;
@@ -21,7 +21,10 @@ export function hudFacts(ocr,profile){
   if(!values.length||new Set(values.map(v=>String(v.value))).size!==1)return;
   facts.push({key,label,value:values[0].value,frameId:values[0].line.frameId,lineIds:[...new Set(values.flatMap(v=>v.line.contextLineIds||[v.line.id]))],verification:values[0].line.verification||'High-confidence OCR with position and format checks',sourceConfidences:values[0].line.sourceConfidences||values.map(v=>v.line.confidence)});
  }
- if(profile==='tft'){
+ if(profile==='general'){
+  const chosen=(ocr?.selectedLines||[]).filter(l=>lines.some(p=>p.id===l.id&&p.text===l.text)&&l.confidence>=.94);
+  for(const l of chosen.slice(0,2))add('screenText:'+l.text,'畫面文字',[l],t=>t);
+ }else if(profile==='tft'){
   add('round','回合',lines.filter(l=>l.region==='round'&&l.y<.08),t=>t.match(/(?:^|[^0-9])([1-9]-[1-7])(?:$|[^0-9])/)?.[1]);
   add('level','目前檢視玩家等級',lines.filter(l=>l.region==='player'&&l.y>.79&&l.y<.87),t=>t.match(/^Lv[l.]?\.?\s*([1-9]|10)$/i)?.[1]);
   add('gold','目前檢視玩家金幣',lines.filter(l=>l.region==='currency'),t=>/^\d{1,3}$/.test(t)&&+t<=100?String(+t):null);
@@ -63,7 +66,7 @@ export function visualSnapshot({scene,ocr,profile,frame,previousFacts=[],withdra
  const state=sceneText+(detail?detail+'。':visible.some(f=>f.key==='interface')?'':'未取得可確認的 HUD 數值。')+suppressed;
  const changed=visible.filter(f=>!previousFacts.some(p=>p.key===f.key&&p.value===f.value));
  const summary=changed.map(f=>`${f.label} ${f.value}`).join('；');
- return {state,events:summary?[{summary:`畫面讀值：${summary}。`,uncertainty:'HUD 配置需符合所選範本；OCR 仍可能誤讀。這些讀值不代表已確認截圖間的動作或勝敗。',evidenceFrameIds:[frame.id]}]:[],facts,eventFacts:changed};
+ return {state,events:summary?[{summary:`畫面讀值：${summary}。`,uncertainty:profile==='general'?'從實際 OCR 原文選取，未確認文字用途、動作或勝敗；OCR 仍可能誤讀，請核對遊戲區域截圖。':'HUD 配置需符合所選範本；OCR 仍可能誤讀。這些讀值不代表已確認截圖間的動作或勝敗。',evidenceFrameIds:[frame.id]}]:[],facts,eventFacts:changed};
 }
 export function visualBatch({scene,frames,ocrFrames,profile,previousFacts=[],withdrawnFacts=[],reviewedNote=''}){
  if(frames.length!==ocrFrames.length)throw Error('OCR batch result count mismatch');

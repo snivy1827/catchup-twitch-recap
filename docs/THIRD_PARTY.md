@@ -5,8 +5,9 @@ CatchUp's Node helper and browser extension remain MIT licensed. The optional na
 | Component | Source | License |
 | --- | --- | --- |
 | llama.cpp (Windows Vulkan b12810) | https://github.com/ggml-org/llama.cpp | MIT |
-| whisper.cpp (Windows CPU b5907) | https://github.com/ggml-org/whisper.cpp | MIT |
-| Whisper small weights | https://huggingface.co/ggerganov/whisper.cpp and https://github.com/openai/whisper | MIT |
+| whisper.cpp (Windows CPU/CUDA b5907) | https://github.com/ggml-org/whisper.cpp | MIT |
+| Whisper small / Large-v3-Turbo Q5 weights | https://huggingface.co/ggerganov/whisper.cpp and https://github.com/openai/whisper | MIT |
+| Silero VAD v5.1.2 GGML weights | https://huggingface.co/ggml-org/whisper-vad and https://github.com/snakers4/silero-vad | MIT |
 | Qwen3-VL-4B-Instruct GGUF and vision encoder | https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF | Apache-2.0 |
 | FFmpeg, installed separately | https://ffmpeg.org/legal.html | Depends on the selected build; not redistributed here |
 | OBS 33.0.0 headers, optional audio-filter build only | https://github.com/obsproject/obs-studio/tree/33.0.0 | GPL-2.0-or-later; retained in local-runtime, filter source/license included |

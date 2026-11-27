@@ -1,95 +1,189 @@
 {
-  "at": "2026-11-27T18:18:53.187Z",
-  "sourceVersion": "0.6.0",
+  "at": "2026-11-27T19:38:16.024Z",
+  "sourceVersion": "0.7.0",
   "provider": "local",
-  "models": {
-    "vision": "Qwen3-VL-4B-Instruct-Q4_K_M",
-    "speech": "Whisper small",
-    "ocr": "RapidOCR/PPOCRv4"
-  },
-  "openaiCredentialSupplied": false,
   "paidProviderRequests": 0,
+  "openaiCredentialSupplied": false,
   "apiCostUSD": 0,
   "unitTests": {
-    "passed": 56,
+    "passed": 61,
     "failed": 0
+  },
+  "models": {
+    "vision": "Qwen3-VL-4B-Instruct Q4_K_M",
+    "speech": "Whisper Large-v3-Turbo Q5 GPU",
+    "voiceDetection": "Silero v5.1.2 whole-clip gate; never segment-trims speech",
+    "ocr": "RapidOCR/PPOCRv4",
+    "visionGPULayers": 16
+  },
+  "speechEvaluation": {
+    "dataset": "Google FLEURS cmn_hans_cn/test",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "selection": "First six published tar members, references saved before inference",
+    "cases": 6,
+    "seconds": 74.58,
+    "normalizedReferenceCharacters": 224,
+    "normalization": "NFKC, OpenCC t2s, lowercase, retain alphanumeric characters; micro-average Levenshtein CER",
+    "models": {
+      "whisper-small": {
+        "cer": 0.14285714285714285,
+        "edits": 32,
+        "wallSeconds": 35.3580339
+      },
+      "sensevoice-q8": {
+        "cer": 0.044642857142857144,
+        "edits": 10,
+        "wallSeconds": 6.581115199999994
+      },
+      "whisper-turbo-q5": {
+        "cer": 0.05357142857142857,
+        "edits": 12,
+        "wallSeconds": 135.2406649
+      },
+      "turbo-gpu-whole-clip-vad": {
+        "cer": 0.049107142857142856,
+        "edits": 11,
+        "wallSeconds": 11.085335
+      }
+    },
+    "gameMixClips": 10,
+    "gameMixReferenceTranscripts": false,
+    "syntheticNegatives": [
+      "silence",
+      "440Hz tone",
+      "seeded pink noise"
+    ],
+    "scope": "Tiny read-speech comparison, not livestream accuracy; model selection and same-machine settings differ. Game-mix proper names/colloquial speech still contain errors."
+  },
+  "generalVisualEvaluation": {
+    "games": [
+      {
+        "name": "farming",
+        "scene": "menu",
+        "sceneMatches": true,
+        "frames": 3
+      },
+      {
+        "name": "minesweeper",
+        "scene": "puzzle",
+        "sceneMatches": true,
+        "frames": 3
+      },
+      {
+        "name": "bomb",
+        "scene": "puzzle",
+        "sceneMatches": true,
+        "frames": 3
+      },
+      {
+        "name": "crpg",
+        "scene": "menu",
+        "sceneMatches": true,
+        "frames": 3
+      },
+      {
+        "name": "platformer",
+        "scene": "exploration",
+        "sceneMatches": true,
+        "frames": 3
+      },
+      {
+        "name": "shooter",
+        "scene": "exploration",
+        "sceneMatches": true,
+        "frames": 3
+      }
+    ],
+    "scope": "Six final scenes / eighteen sampled frames from authorized 90-second recordings. Author-inspected expectations fixed before inference; same cases informed tuning, so regression only. CRPG input is character creation, not narrative/combat proof. No all-game or all-genre claim.",
+    "knownFailures": [
+      "CRPG menu: visible 高光 was OCR-transcribed as 高亮 despite high confidence",
+      "Shooter: a partial nearby-pickup label was selected; inventory-over-field may be classified as exploration instead of menu"
+    ]
   },
   "obs": {
     "version": "33.0.0",
-    "nativeAudioFilter": "catchup_audio_tap_v1",
-    "nativeFilterLicense": "GPL-2.0-or-later",
-    "destination": "127.0.0.1 UDP, random port and fresh per-start token",
-    "audioFormat": "OBS planar float downmixed to mono; helper resamples to 16k WAV",
-    "maximumBufferedSeconds": 90,
-    "maximumBufferedBytes": 24000000,
+    "nativeFilter": "catchup_audio_tap_v1",
     "preMute": true,
-    "automaticMicrophoneCreation": false,
-    "sourceAudioAndVideoInputsSelectedIndependently": true,
     "streamStarted": false,
     "recordingStarted": false,
-    "audioPlayback": false
-  },
-  "runs": [
-    {
-      "game": "arceus",
-      "status": "passed",
-      "elapsedSeconds": 132,
-      "analyzedUntil": 100,
-      "transcriptions": 2,
-      "localModelAndASRCalls": 6,
-      "capturedAudioSeconds": 99.9103125,
-      "packetLoss": 0,
-      "largeCaptureGaps": 0,
-      "apiCostUSD": 0,
-      "quotesMatchCapturedTranscripts": true,
-      "sourceMuted": true,
-      "monitoring": "off",
-      "filterRemovedOnPause": true,
-      "restoredOriginalScene": true
-    },
-    {
-      "game": "monster",
-      "status": "passed",
-      "elapsedSeconds": 130,
-      "analyzedUntil": 100,
-      "transcriptions": 2,
-      "localModelAndASRCalls": 6,
-      "capturedAudioSeconds": 99.93531250000001,
-      "packetLoss": 1,
-      "largeCaptureGaps": 0,
-      "apiCostUSD": 0,
-      "quotesMatchCapturedTranscripts": true,
-      "sourceMuted": true,
-      "monitoring": "off",
-      "filterRemovedOnPause": true,
-      "restoredOriginalScene": true
-    }
-  ],
-  "dockPage": {
-    "status": "passed",
-    "scope": "Real dock page in muted Chromium backed by actual OBS; not native CEF mouse-operation validation",
-    "widths": [
-      390,
-      1280
+    "audioPlayback": false,
+    "runs": [
+      {
+        "game": "farming",
+        "profile": "general",
+        "excerptSeconds": 90,
+        "analyzedUntil": 40,
+        "elapsedSeconds": 70,
+        "batches": 1,
+        "audioCoveredSeconds": 39.9543125,
+        "lostPackets": 0,
+        "gaps": 0,
+        "sourceMuted": true,
+        "monitoring": "off",
+        "filterRemovedOnPause": true,
+        "restoredOriginalScene": true,
+        "quotesMatchTranscripts": true
+      },
+      {
+        "game": "shooter",
+        "profile": "general",
+        "excerptSeconds": 90,
+        "analyzedUntil": 40,
+        "elapsedSeconds": 70,
+        "batches": 1,
+        "audioCoveredSeconds": 39.9593125,
+        "lostPackets": 0,
+        "gaps": 0,
+        "sourceMuted": true,
+        "monitoring": "off",
+        "filterRemovedOnPause": true,
+        "restoredOriginalScene": true,
+        "quotesMatchTranscripts": true
+      },
+      {
+        "game": "arceus",
+        "profile": "arceus",
+        "excerptSeconds": 150,
+        "analyzedUntil": 100,
+        "elapsedSeconds": 130,
+        "batches": 2,
+        "audioCoveredSeconds": 99.9483125,
+        "lostPackets": 0,
+        "gaps": 0,
+        "sourceMuted": true,
+        "monitoring": "off",
+        "filterRemovedOnPause": true,
+        "restoredOriginalScene": true,
+        "quotesMatchTranscripts": true
+      },
+      {
+        "game": "monster",
+        "profile": "monster",
+        "excerptSeconds": 150,
+        "analyzedUntil": 100,
+        "elapsedSeconds": 130,
+        "batches": 2,
+        "audioCoveredSeconds": 100.9455625,
+        "lostPackets": 0,
+        "gaps": 0,
+        "sourceMuted": true,
+        "monitoring": "off",
+        "filterRemovedOnPause": true,
+        "restoredOriginalScene": true,
+        "quotesMatchTranscripts": true
+      }
     ]
   },
-  "speechHighlights": {
-    "method": "Model selects an existing source-span candidate; exact transcript membership enforced in code",
-    "speakerIdentity": "unverified",
-    "visualFactsReplacedBySpeech": false,
-    "wordErrorRateMeasured": false,
-    "limits": "Mixed game/broadcaster audio, proper names and colloquial speech remain error-prone; quoting prevents additional invented prose but does not fix ASR errors."
-  },
-  "scopeLimits": [
-    "Authorized replay inputs, not on-air Twitch streaming",
-    "Each test analyzes the first 100 seconds of a 150-second input excerpt; remaining tail is not claimed as analyzed",
-    "No separate live microphone or speaker diarization validation",
-    "No two-hour stress test or simultaneous gameplay/encoding load test",
-    "Fixed HUD profiles, manual crop/masks; scene and small-text errors remain possible"
+  "limits": [
+    "No independent game-mix word-error-rate reference",
+    "No two-hour test, live microphone, on-air Twitch or simultaneous gameplay/encoding load test",
+    "Manual crop/masks; game layouts, language, HUD text and scene labels can fail",
+    "General mode may show only a scene estimate with no new event; it does not infer arbitrary quest rules or progress",
+    "Public film/media scope and functional acceptance remain pending owner review"
   ],
   "publication": {
-    "officialSubmission": false,
     "pushed": false,
+    "officialSubmission": false,
     "newRepository": false
   }
 }

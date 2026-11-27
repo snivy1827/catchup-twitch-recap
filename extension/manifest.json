@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CatchUp Local — 私人直播回顧",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "自行啟用 Twitch 分頁，在自己的電腦整理畫面與語音；需搭配開源本機程式，不需要 API 金鑰。",
   "minimum_chrome_version": "116",
   "permissions": [

@@ -33,6 +33,7 @@ for(const asset of selected){
 for(const [name,url] of [
  ['llama-LICENSE','https://api.github.com/repos/ggml-org/llama.cpp/contents/LICENSE?ref=b12810'],
  ['whisper-LICENSE','https://api.github.com/repos/ggml-org/whisper.cpp/contents/LICENSE?ref=b5907'],
+ ['silero-LICENSE','https://raw.githubusercontent.com/snakers4/silero-vad/master/LICENSE'],
  ['Qwen-LICENSE','https://api.github.com/repos/QwenLM/Qwen3-VL/contents/LICENSE']
 ]){const r=await fetch(url,{headers:{'User-Agent':'CatchUp-local-setup'}});if(!r.ok)throw Error(`License download failed: ${name}`);const text=url.includes('api.github.com')?Buffer.from((await r.json()).content,'base64').toString('utf8'):await r.text();fs.writeFileSync(path.join(target,name),text);}
 fs.writeFileSync(path.join(target,'installed.json'),JSON.stringify({installedAt:new Date().toISOString(),assets:selected},null,2));

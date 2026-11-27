@@ -14,7 +14,6 @@ export async function recognizeHud(frame,config={}){return (await recognizeHudFr
 export async function recognizeHudFrames(frames,config={}){
  if(!Array.isArray(frames)||!frames.length||frames.length>3||new Set(frames.map(f=>f.id)).size!==frames.length)throw Error('Use one to three uniquely referenced OCR frames');
  const profile=validateProfile(config.gameProfile||'general');
- if(profile==='general')return frames.map(f=>({frameId:f.id,available:false,reason:'Choose a matching HUD profile to read numeric game progress',lines:[]}));
  const packageDir=config.ocrPackageDir||path.join(root,'local-runtime','ocr-packages');
  if(!fs.existsSync(path.join(packageDir,'rapidocr_onnxruntime')))return frames.map(f=>({frameId:f.id,available:false,reason:'Install the optional local OCR components for HUD readings',lines:[]}));
  const savedPython=path.join(root,'local-runtime','ocr-python.json');

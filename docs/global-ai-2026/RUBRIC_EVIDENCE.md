@@ -1,3 +1,5 @@
+> **v0.7 evidence update:** Use [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json) and [the review guide](REVIEW.md) for current local-model and installed-OBS evidence. Older point mappings below are historical evidence planning, not awarded scores. Owner functional review, final public film and submission remain pending.
+
 # Evidence map — not a predicted score
 
 Official rubric checked November 27, 2026: https://global-ai-builders-challenge.devpost.com/resources . Each row below is a separate checkbox. Judges decide whether the evidence satisfies it; the listed point values are the rubric's values, not points claimed by this project.

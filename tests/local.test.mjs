@@ -15,6 +15,8 @@ test('local speech keeps exact source spans so commands cannot be rewritten as c
  assert.throws(()=>localSpeechNotes(note('有蹲下動作'),audio),/exact transcript span/);
  assert.throws(()=>localSpeechNotes(note('因不能抓而選擇逃走'),audio),/exact transcript span/);
  assert.equal(localSpeechNotes(note('蹲下來'),audio)[0].kind,'intent');
+ assert.equal(localSpeechNotes(note('明天要自己澆水了，已經沒人幫忙'),[{id:'a1',text:'明天要自己澆水了，已經沒人幫忙'}])[0].kind,'intent');
+ assert.equal(localSpeechNotes(note('應該要自己澆水了完蛋了只剩一隻已經坐不過來算了'),[{id:'a1',text:'應該要自己澆水了完蛋了只剩一隻已經坐不過來算了'}])[0].kind,'intent');
  assert.deepEqual(localSpeechNotes(note('我們還是逃走好了'),audio),[{summary:'錄音提到：「我們還是逃走好了」',kind:'intent',evidenceAudioIds:['a1']}]);
  assert.throws(()=>localSpeechNotes([{quote:'蹲下來',evidenceAudioIds:['wrong']}],audio),/exact transcript span/);
  const candidates=speechCandidates([{id:'a1',text:'派他吃欸他叫聲好難聽喔蹲下來'}]);assert.ok(candidates.some(c=>c.quote==='蹲下來'));assert.ok(candidates.every(c=>c.quote.length<=45));
@@ -27,11 +29,11 @@ test('free launcher strips inherited/file cloud keys and provider choices while 
 });
 
 test('local inference has no paid fallback or credentials, uses constrained aliases and retains the raw result',async()=>{
- const frames=[{id:'private-uuid',sec:10,image:'data:image/jpeg;base64,AA=='}],config={provider:'local',localBase:'http://127.0.0.1:8090',key:'MUST_NOT_LEAVE',model:'local'};
+ const frames=[{id:'private-uuid',sec:10,image:'data:image/jpeg;base64,AA=='}],config={provider:'local',localBase:'http://127.0.0.1:8090',key:'MUST_NOT_LEAVE',model:'local',hudRecognizer:async f=>({frameId:f.id,lines:[]})};
  let request;
  const result=await analyze(frames,'reviewed',config,async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({scene:'battle'})}}],usage:{prompt_tokens:50,completion_tokens:30}})};});
  assert.equal(request.url,'http://127.0.0.1:8090/v1/chat/completions');assert.ok(!JSON.stringify(request).includes('MUST_NOT_LEAVE'));assert.ok(!request.options.headers.Authorization);
- assert.deepEqual(request.body.response_format.json_schema.schema.properties.scene.enum,['map','menu','battle','exploration','preparation','unknown']);
+ assert.deepEqual(request.body.response_format.json_schema.schema.properties.scene.enum,['map','menu','battle','exploration','preparation','dialogue','puzzle','driving','building','cutscene','gameplay','loading','result','unknown']);
  assert.equal(JSON.parse(result.text).state,'模型估計畫面類型：戰鬥。未取得可確認的 HUD 數值。');assert.deepEqual(JSON.parse(result.text).events,[]);assert.deepEqual(JSON.parse(result.rawText),{scene:'battle'});
  let calls=0;await assert.rejects(analyze(frames,'',config,async()=>{calls++;throw Error('offline');}),/offline/);assert.equal(calls,1);
  for(const base of ['https://api.example.com','http://169.254.169.254','http://127.0.0.1@evil.example','http://localhost/path','http://localhost/?x=1'])assert.throws(()=>localEndpoint(base,'/health'),/loopback/);
@@ -48,7 +50,7 @@ test('local analysis and speech run without an API key or monetary budget; malfo
 });
 test('local visual analysis never receives the transcript or prior speech notes; speech cannot overwrite visual state',async()=>{
  const requests=[],frames=[{id:'frame',sec:10,image:'data:image/jpeg;base64,AA=='}];
- const result=await analyze(frames,'門關閉',{provider:'local',model:'local',audioEvidence:[{id:'audio',startSec:0,endSec:10,text:'SECRET_SPEECH_PLAN'}]},async(url,options)=>{
+ const result=await analyze(frames,'門關閉',{provider:'local',model:'local',hudRecognizer:async f=>({frameId:f.id,lines:[]}),audioEvidence:[{id:'audio',startSec:0,endSec:10,text:'SECRET_SPEECH_PLAN'}]},async(url,options)=>{
   requests.push(JSON.parse(options.body));const value=requests.length===1?{scene:'exploration'}:{highlightIds:['s1']};
   return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(value)}}],usage:{prompt_tokens:10,completion_tokens:5}})};
  });

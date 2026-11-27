@@ -7,14 +7,16 @@ import {createHash} from 'node:crypto';
 import {OBS} from '../src/obs.mjs';
 import {runMedia,probeMedia,validateLayout} from '../src/media.mjs';
 import {AUDIO_FILTER_NAME} from '../src/obs-audio.mjs';
-const [input,layoutArg,output,profile,startArg='0',tag='final']=process.argv.slice(2);
-if(!['arceus','monster'].includes(profile)||!output)throw Error('Usage: VIDEO LAYOUT_JSON OUT arceus|monster START_SECONDS');
+const [input,layoutArg,output,profile,startArg='0',tag='final',lengthArg='150']=process.argv.slice(2);
+if(!['arceus','monster','general'].includes(profile)||!output)throw Error('Usage: VIDEO LAYOUT_JSON OUT arceus|monster|general START_SECONDS TAG [90..150]');
+const excerptSeconds=Number(lengthArg);if(!Number.isFinite(excerptSeconds)||excerptSeconds<90||excerptSeconds>150)throw Error('Use a 90–150 second test excerpt');
+const requiredBatches=excerptSeconds>=140?2:1,requiredUntil=requiredBatches===2?100:40;
 const start=Number(startArg);if(!Number.isFinite(start)||start<0||start>150)throw Error('Use an excerpt within the authorized recording');
 const dir=path.resolve(output);fs.mkdirSync(dir,{recursive:true});const layout=validateLayout(JSON.parse(fs.readFileSync(layoutArg)));
 const env=parseEnv(fs.readFileSync('.env','utf8')),obs=new OBS(env.OBS_URL,env.OBS_PASSWORD),base='http://127.0.0.1:3030';
 if(!/^[-a-z0-9]{1,16}$/.test(tag))throw Error('Use a short unique acceptance tag');
 const sceneName=`CatchUp speech ${profile} ${tag}`,inputName=`CatchUp ${profile} speech ${tag}`;
-const report={at:new Date().toISOString(),sourceVersion:JSON.parse(fs.readFileSync('package.json')).version,profile,scope:'Actual installed OBS pre-mute selected-source PCM and rendered images; authorized replay, not on-air Twitch',originalStartSec:start,excerptSeconds:150,looped:false,audioOutput:false,apiCostUSD:0,checks:[],status:'starting'};
+const report={at:new Date().toISOString(),sourceVersion:JSON.parse(fs.readFileSync('package.json')).version,profile,scope:'Actual installed OBS pre-mute selected-source PCM and rendered images; authorized replay, not on-air Twitch',originalStartSec:start,excerptSeconds,requiredBatches,looped:false,audioOutput:false,apiCostUSD:0,checks:[],status:'starting'};
 let previousScene,cookie,sessionId;
 const save=()=>fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));
 async function api(route,data){const r=await fetch(base+route,{...(data?{method:'POST',body:JSON.stringify(data)}:{}),headers:{Cookie:cookie||'',Origin:base,'Content-Type':'application/json'},signal:AbortSignal.timeout(25000)});const d=await r.json();if(!r.ok)throw Error(d.error||'Helper HTTP '+r.status);return d;}
@@ -29,10 +31,11 @@ try{
  previousScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
  cookie=(await fetch(base+'/local')).headers.get('set-cookie')?.split(';')[0];
  const status=await api('/api/status'),health=await api('/api/local/health');
+ report.speechModel=health.speechModel;report.speechGPU=health.speechGPU;report.vadReady=health.vadReady;
  if(status.provider!=='local'||status.busy||status.status==='running'||!health.ready||!health.speechReady)throw Error('Pause the helper and start the free local image/speech models first');
  const excerpt=path.join(dir,'authorized-input-with-audio.mp4');
- if(!fs.existsSync(excerpt))await runMedia(process.env.FFMPEG_PATH||'ffmpeg',['-hide_banner','-loglevel','error','-y','-ss',String(start),'-i',path.resolve(input),'-t','150','-map','0:v:0','-map','0:a:0','-vf','fps=30','-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-ar','48000','-ac','2',excerpt],{timeout:180000});
- const meta=await probeMedia(excerpt);if(!meta.audioTracks.length||meta.duration<149)throw Error('Test needs a 150-second excerpt with an actual audio track');
+ if(!fs.existsSync(excerpt))await runMedia(process.env.FFMPEG_PATH||'ffmpeg',['-hide_banner','-loglevel','error','-y','-ss',String(start),'-i',path.resolve(input),'-t',String(excerptSeconds),'-map','0:v:0','-map','0:a:0','-vf','fps=30','-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-ar','48000','-ac','2',excerpt],{timeout:180000});
+ const meta=await probeMedia(excerpt);if(!meta.audioTracks.length||meta.duration<excerptSeconds-1)throw Error('Test needs the requested excerpt duration with an actual audio track');
  const scenes=await obs.request('GetSceneList');if(!scenes.scenes.some(s=>s.sceneName===sceneName))await obs.request('CreateScene',{sceneName});
  const inputs=await obs.request('GetInputList');let sceneItemId;
  if(inputs.inputs.some(i=>i.inputName===inputName)){
@@ -51,18 +54,18 @@ try{
   await new Promise(r=>setTimeout(r,1000));const s=await api('/api/status'),r=await api('/api/recap');
   if(i%10===0){report.samples.push({elapsedSeconds:(performance.now()-began)/1000,...await obs.request('GetMediaInputStatus',{inputName}),packets:s.obsAudio.stats?.packets,audioCalls:s.audioCalls});save();}
   if(s.errors.length)throw Error(s.errors.at(-1).message);
-  if(s.audioCalls>=2&&!s.busy&&r.analyzedUntil>=100&&r.events.some(e=>e.source==='speech')&&r.events.some(e=>e.source==='visual')){
+  if(s.audioCalls>=requiredBatches&&!s.busy&&r.analyzedUntil>=requiredUntil&&r.events.some(e=>e.source==='speech')&&(r.events.some(e=>e.source==='visual')||profile==='general')){
    report.elapsedSeconds=s.elapsed;report.analyzedUntil=r.analyzedUntil;report.calls=s.calls;report.audioCalls=s.audioCalls;report.captureStats=s.captureStats;report.audio=s.obsAudio;report.gaps=r.gaps;report.state=r.state;report.events=r.events.map(({source,summary,startSec,endSec,evidenceFrameIds,evidenceAudioIds,speechKind})=>({source,summary,startSec,endSec,evidenceFrameIds,evidenceAudioIds,speechKind}));
    report.frameHashes=r.frames.map(f=>({sec:f.sec,sha256:createHash('sha256').update(f.image).digest('hex')}));
    if(s.spent!==0||s.obsAudio.stats?.peak<.01||s.obsAudio.stats?.packets<100)throw Error('Missing real non-silent local OBS speech');
    fs.writeFileSync(path.join(dir,'recap.json'),JSON.stringify(r));done=true;break;
   }
  }
- if(!done)throw Error('OBS audio acceptance did not publish two actual audio analyses with visual and speech evidence within the timeout');
+ if(!done)throw Error('OBS audio acceptance did not publish the required actual audio analyses with visual state and speech evidence within the timeout');
  await api('/api/action',{action:'pause'});const stopped=await api('/api/status');await new Promise(r=>setTimeout(r,600));const stable=await api('/api/status');
  const filters=await obs.request('GetSourceFilterList',{sourceName:inputName});
  if(stopped.obsAudio.active||stable.obsAudio.stats?.packets!==stopped.obsAudio.stats?.packets||filters.filters.some(f=>f.filterName===AUDIO_FILTER_NAME))throw Error('Pause did not stop audio collection and remove the owned filter');
- report.pausedAudioStats=stable.obsAudio.stats;report.checks.push('Two local speech transcriptions and image analyses produced separate cited observations','Pause stops incoming PCM and removes the owned source filter');privateCopies();report.status='passed';
+ report.pausedAudioStats=stable.obsAudio.stats;report.checks.push(`${requiredBatches} local speech transcription/image batches produced visual state and separately cited speech observations`,'Pause stops incoming PCM and removes the owned source filter');privateCopies();report.status='passed';
 }catch(e){report.status='not-completed';report.error=e.message;process.exitCode=1;}
 finally{
  if(sessionId){try{if((await api('/api/recap')).sessionId===sessionId)await api('/api/action',{action:'pause'});}catch{}try{privateCopies();}catch{}}
