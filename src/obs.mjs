@@ -37,9 +37,9 @@ export class OBS {
     });
   }
   async sources() { await this.connect(); return (await this.request('GetInputList')).inputs.map(x=>x.inputName); }
-  async capture(source, sec) {
+  async capture(source, sec, {width=960,height=540}={}) {
     await this.connect();
-    const {imageData}=await this.request('GetSourceScreenshot',{sourceName:source,imageFormat:'jpg',imageWidth:960,imageHeight:540,imageCompressionQuality:80});
+    const {imageData}=await this.request('GetSourceScreenshot',{sourceName:source,imageFormat:'jpg',imageWidth:width,imageHeight:height,imageCompressionQuality:85});
     if(!/^data:image\/(?:jpeg|jpg);base64,/.test(imageData) || imageData.length > 2000000) throw Error('Invalid OBS image');
     return {id:randomUUID(),sec,image:imageData.replace(/^data:image\/jpg;/,'data:image/jpeg;')};
   }

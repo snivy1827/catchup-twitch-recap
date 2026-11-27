@@ -38,9 +38,10 @@ export function validateObservation(value, frames, audio = []) {
 export function applyObservation(s, observation, frames, audio = []) {
   const valid = validateObservation(observation, frames, audio);
   s.state = valid.state; s.stateRevision = s.editorialRevision || 0;
+  s.stateFrameIds=[frames.at(-1).id];
   s.events.push(...valid.events); s.analyzedUntil = Math.max(frames.at(-1).sec,...audio.map(a=>a.endSec));
   s.audioEvidence??=[];s.audioEvidence.push(...audio.filter(a=>valid.events.some(e=>e.evidenceAudioIds?.includes(a.id))));s.audioEvidence=s.audioEvidence.slice(-100);
-  for (const f of frames) if (valid.events.some(e => e.evidenceFrameIds.includes(f.id))) s.frames.push(f);
+  for (const f of frames) if ((s.stateFrameIds.includes(f.id)||valid.events.some(e => e.evidenceFrameIds.includes(f.id)))&&!s.frames.some(p=>p.id===f.id)) s.frames.push(f);
   s.frames = s.frames.slice(-100);
   const chapter = Math.floor(s.analyzedUntil / 600);
   if (chapter > s.chapters.length) {
@@ -81,9 +82,9 @@ export function editEvent(s, change) {
   s.stateRevision=-1;s.chapters=[];
   return {eventId:e.id,revision:e.revision,editorialRevision:s.editorialRevision};
 }
-export function modelContext(s,{visualOnly=false}={}) {
-  const events=s.events.filter(e=>!e.hidden&&(!visualOnly||e.source!=='speech')).slice(-8).map(e=>`${e.endSec}s [${e.source==='speech'?'recorded speech / '+e.speechKind+' / unverified speaker':'visual'}]: ${e.editedSummary ?? e.summary}${e.editedSummary ? ' [broadcaster correction]' : ''}`);
-  const state=(s.stateRevision ?? 0)===(s.editorialRevision||0) ? s.state : 'Previous state was invalidated by broadcaster review. Use the reviewed observations below and new frames only.';
+export function modelContext(s,{visualOnly=false,reviewedOnly=false}={}) {
+  const events=s.events.filter(e=>!e.hidden&&(!visualOnly||e.source!=='speech')&&(!reviewedOnly||typeof e.editedSummary==='string')).slice(-8).map(e=>`${e.endSec}s [${e.source==='speech'?'recorded speech / '+e.speechKind+' / unverified speaker':'visual'}]: ${e.editedSummary ?? e.summary}${e.editedSummary ? ' [broadcaster correction]' : ''}`);
+  const state=reviewedOnly?'Use current images and explicit human corrections only. Previous AI claims are excluded.':(s.stateRevision ?? 0)===(s.editorialRevision||0) ? s.state : 'Previous state was invalidated by broadcaster review. Use the reviewed observations below and new frames only.';
   return [state,...events].join('\n').slice(-6000);
 }
 export function parseWindow(value) {
@@ -106,13 +107,15 @@ export function publicRecap(s, delay = 0, minutes = null) {
     if(start+600>since)chapters.push({startSec:Math.max(start,since),endSec:start+600,summary:part.map(eventText).slice(-6).join(' ') || 'No published observations in this interval.'});
   }
   const reviewed=(s.stateRevision ?? 0)!==(s.editorialRevision||0);
+  const stateFrameIds=!reviewed&&s.analyzedUntil<=cutoff&&s.analyzedUntil>=since?(s.stateFrameIds||[]):[];
+  for(const id of stateFrameIds)allowed.add(id);
   const fallback=released.length?eventText(released.at(-1)):null;
   const state=reviewed ? (fallback || 'No published observations remain after broadcaster review.') :
     (s.analyzedUntil<=cutoff ? s.state : (fallback || 'Waiting for the broadcast delay.'));
   const gaps=s.gaps.filter(g=>g.startSec<cutoff && g.endSec>since).map(g=>({...g,startSec:Math.max(since,g.startSec),endSec:Math.min(cutoff,g.endSec)}));
   return { mode: s.mode, sessionId: s.id, status: s.status, elapsed: s.elapsed,
     analyzedUntil: Math.min(s.analyzedUntil, Math.max(0, cutoff)), publishedThrough:cutoff,
-    state:readableEvidenceText(state,s.frames), chapters, events, editorialRevision:s.editorialRevision||0,
+    state:readableEvidenceText(state,s.frames), stateFrameIds, chapters, events, editorialRevision:s.editorialRevision||0,
     window:minutes===null ? null : {minutes,startSec:since,endSec:cutoff},
     ...(s.provenance ? {provenance:s.provenance} : {}),
     frames: s.frames.filter(f => allowed.has(f.id)).map(f => ({ id: f.id, sec: f.sec, image: f.image })),

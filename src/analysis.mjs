@@ -15,7 +15,10 @@ export async function runAnalysis(s,frames,config,{analyzer=analyze,save=()=>{},
     if(!local&&!reserve(s,config.budget,amount)) {s.status='paused';throw Error('Budget reached. New analysis paused. Existing recap remains available.');}
     s.calls++;save();
     let result;
-    try {result=await analyzer(frames,modelContext(s,{visualOnly:local}),config);}
+    const reviewed=s.events.filter(e=>e.source!=='speech'&&(e.hidden||typeof e.editedSummary==='string'));
+    const withdrawnFacts=reviewed.flatMap(e=>e.hudFacts||[]);
+    const reviewedNote=reviewed.filter(e=>!e.hidden&&e.editedSummary).at(-1)?.editedSummary||'';
+    try {result=await analyzer(frames,modelContext(s,{visualOnly:local,reviewedOnly:local}),{...config,previousFacts:s.hudFacts||[],withdrawnFacts,reviewedNote});}
     catch(e) {s.reserved-=amount;s.spent+=amount;throw e;}
     s.reserved-=amount;
     s.calls+=Math.max(0,(result.requestCount||1)-1);
@@ -27,7 +30,10 @@ export async function runAnalysis(s,frames,config,{analyzer=analyze,save=()=>{},
     save();
     if(result.status!=='completed')throw Error(local?'Local model output incomplete':'AI output incomplete; usage was charged');
     if(revision!==(s.editorialRevision||0))throw Error('AI result discarded because broadcaster review changed its context. Await the next sample.');
-    if(s.status==='running')applyObservation(s,JSON.parse(result.text),frames,audio);
+    if(s.status==='running'){
+      const before=s.events.length;applyObservation(s,JSON.parse(result.text),frames,audio);
+      if(local&&result.hudFacts){s.hudFacts=result.hudFacts;for(const event of s.events.slice(before))if(event.source==='visual')event.hudFacts=(result.eventHudFacts||[]).filter(f=>event.evidenceFrameIds.includes(f.frameId));}
+    }
     onStatus('Analyzed successfully');
     return {ok:true,usage:u};
   } catch(e) {

@@ -1,27 +1,108 @@
 {
-  "at": "2026-11-27T10:38:00.317Z",
+  "at": "2026-11-27T11:37:41.620Z",
+  "sourceVersion": "0.5.0",
   "appProvider": "local",
-  "sessionStatus": "paused",
-  "modelReady": true,
-  "speechReady": true,
-  "visionModel": "Qwen3-VL-4B-Instruct",
-  "actualInferenceStatus": "completed",
-  "destinations": [
+  "visionModel": "Qwen3-VL-4B-Instruct-Q4_K_M",
+  "speechModel": "Whisper small",
+  "ocr": "RapidOCR/PPOCRv4 local CPU",
+  "openaiCredentialSupplied": false,
+  "paidProviderRequests": 0,
+  "inferenceDestinations": [
     "http://127.0.0.1:8090/v1/chat/completions"
   ],
   "nonLocalInferenceBlocked": true,
-  "openaiCredentialSupplied": false,
-  "paidProviderRequests": 0,
-  "source": "original controlled test image; no playback",
-  "legacyCloudAdapter": "available only by explicit manual configuration outside the free launcher",
-  "nativeModels": [
+  "unitTests": {
+    "passed": 39,
+    "failed": 0
+  },
+  "ocrInstaller": "completed using Python 3.12 x64; packages isolated in local-runtime",
+  "hudEvaluation": {
+    "referenceAuthor": "Codex visual annotation, not independent owner validation",
+    "initialHeldOut": {
+      "frames": 9,
+      "expectedFields": 18,
+      "correct": 16,
+      "missing": 2,
+      "wrong": 0,
+      "extra": 0
+    },
+    "afterFixSameSetRegression": {
+      "frames": 9,
+      "correct": 18,
+      "missing": 0,
+      "wrong": 0,
+      "extra": 0,
+      "independent": false
+    },
+    "rawSceneClassification": {
+      "correct": 7,
+      "frames": 9,
+      "oneCaseAllowsBattleOrExploration": true
+    },
+    "limits": "Small samples from three authorized recordings, fixed layout, not a general accuracy guarantee. Final display avoids claiming TFT battle phase and uses explicit paired battle HUD for Arceus."
+  },
+  "recordings": [
     {
-      "id": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
-      "parameters": 4022468096,
-      "trainingContextTokens": 262144
+      "game": "arceus",
+      "inputSeconds": 300,
+      "wallSeconds": 98.9510564,
+      "completed": true,
+      "apiCostUSD": 0,
+      "calls": 14,
+      "audioCalls": 5,
+      "omittedAudioChunks": 1
+    },
+    {
+      "game": "monster",
+      "inputSeconds": 300,
+      "wallSeconds": 84.8851094,
+      "completed": true,
+      "apiCostUSD": 0,
+      "calls": 15,
+      "audioCalls": 5,
+      "omittedAudioChunks": 0
+    },
+    {
+      "game": "tft",
+      "inputSeconds": 300,
+      "wallSeconds": 98.93603089999999,
+      "completed": true,
+      "apiCostUSD": 0,
+      "calls": 15,
+      "audioCalls": 5,
+      "omittedAudioChunks": 0
     }
   ],
-  "freeLauncherCredentialIsolationTest": "33 regression tests passed, including inherited/file OpenAI key exclusion",
-  "sourceVersion": "0.4.1",
-  "scope": "Current local setup and one real controlled-image request; not account-wide billing verification"
+  "recordingRunScope": "Three complete 5-minute image+audio runs before the final two parser/display refinements; final display separately smoke-tested on two actual frames.",
+  "browser": {
+    "syntheticInput": true,
+    "actualPublicTwitchStream": false,
+    "checks": [
+      "Unpacked MV3 extension loaded in actual Chromium",
+      "Local control page renders at desktop and mobile widths",
+      "HUD profile selection is saved through the actual control page",
+      "Real extension pairs with localhost using the ephemeral token",
+      "Real tabCapture + offscreen video/audio capture started after the extension action",
+      "Captured frames/audio reach local models and produce a recap with zero API cost",
+      "Stopping the extension pauses capture and preserves the existing recap"
+    ],
+    "errors": [],
+    "nonSilentCapturedAudio": true,
+    "physicalOutput": "Chromium AUDIO_FAKE",
+    "stopped": true
+  },
+  "obs": {
+    "status": "not-completed",
+    "reason": "Real OBS WebSocket server has not been enabled; user manual step pending",
+    "streamStarted": false,
+    "recordingStarted": false,
+    "projectCredentialsAligned": true
+  },
+  "publication": {
+    "officialSubmission": false,
+    "newRepository": false,
+    "sourceChanges": "private review build; existing GitHub main remains v0.4.1"
+  },
+  "scope": "CatchUp free local workflow; no account-wide billing inspection",
+  "editorialRealInference": "Repeated corrected HUD reading remained withheld in two actual local requests"
 }

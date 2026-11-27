@@ -11,7 +11,7 @@ function localWindow(r){
  if(!minutes)return r;
  const endSec=r.window?.endSec ?? r.publishedThrough ?? r.analyzedUntil;
  const startSec=Math.max(0,endSec-Number(minutes)*60),events=r.events.filter(e=>e.endSec>startSec&&e.endSec<=endSec);
- const ids=new Set(events.flatMap(e=>e.evidenceFrameIds));
+ const ids=new Set(events.flatMap(e=>e.evidenceFrameIds));if(r.analyzedUntil>=startSec&&r.analyzedUntil<=endSec)for(const id of r.stateFrameIds||[])ids.add(id);
  return {...r,window:{minutes:Number(minutes),startSec,endSec},events,frames:r.frames.filter(f=>ids.has(f.id)),audioEvidence:(r.audioEvidence||[]).filter(a=>events.some(e=>e.evidenceAudioIds?.includes(a.id))),chapters:r.chapters.map(c=>({...c,summary:events.filter(e=>e.endSec>c.startSec&&e.endSec<=c.endSec).map(eventSummary).slice(-6).join(' ')||'No published observations in this interval.'})).filter(c=>c.endSec>startSec),gaps:r.gaps.filter(g=>g.endSec>startSec&&g.startSec<endSec).map(g=>({...g,startSec:Math.max(startSec,g.startSec),endSec:Math.min(endSec,g.endSec)}))};
 }
 function renderRecap(r){
@@ -20,8 +20,9 @@ function renderRecap(r){
  set('current',r.state);set('updated',`Observed through ${time(r.analyzedUntil)} · ${r.events.length} published events${r.status!=='running'?' · '+r.status:''}`);
  set('window-note',r.window?`Showing ${time(r.window.startSec)}–${time(r.window.endSec)}. Missing observations do not establish that nothing happened.`:'Showing all published observations. Choose how long you were away.');
  set('gap-note',`${r.gaps.length} capture/analysis gaps in this view. Evidence images can expire after 100 retained frames.`);
- const key=JSON.stringify([r.events,r.frames.map(f=>f.id),r.chapters,r.gaps,r.window?.minutes,r.editorialRevision]);
+ const key=JSON.stringify([r.events,r.frames.map(f=>f.id),r.chapters,r.gaps,r.window?.minutes,r.editorialRevision,r.stateFrameIds]);
  if(key===last)return;last=key;
+ const stateEvidence=$('state-evidence');if(stateEvidence){stateEvidence.replaceChildren();for(const id of r.stateFrameIds||[]){const f=r.frames.find(f=>f.id===id);if(f&&/^data:image\/(jpeg|png|svg\+xml);base64,/.test(f.image)){const img=document.createElement('img');img.src=f.image;img.alt='目前狀態的參考畫面 '+time(f.sec);img.style.maxWidth='100%';stateEvidence.append(img);}}if(!stateEvidence.childElementCount)stateEvidence.textContent='此狀態目前沒有可用的參考截圖。';}
  const open=new Set([...document.querySelectorAll('details[data-evidence][open]')].map(d=>d.dataset.evidence));
  const cards=$('cards');cards.replaceChildren();
  for(const e of [...r.events].reverse()){

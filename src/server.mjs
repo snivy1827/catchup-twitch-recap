@@ -13,6 +13,7 @@ import {recordingOptions,processRecording} from './recording.mjs';
 import {createExtensionBridge} from './extension-bridge.mjs';
 import {runTranscription} from './speech.mjs';
 import {localEndpoint} from './local.mjs';
+import {validateProfile} from './ocr.mjs';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dataDir=process.env.CATCHUP_DATA_DIR || path.join(root,'data');fs.mkdirSync(dataDir,{recursive:true});
 const stateFile=path.join(dataDir,'session.json');
@@ -26,7 +27,10 @@ let layout=validateLayout(fs.existsSync(layoutFile)?JSON.parse(fs.readFileSync(l
 let media=fs.existsSync(mediaFile)?JSON.parse(fs.readFileSync(mediaFile,'utf8')):null,mediaBusy=false;
 let mediaJob={status:'idle'};
 const provider=env.AI_PROVIDER||'local';if(!['local','openai'].includes(provider))throw Error('AI_PROVIDER must be local or openai');
-const analysisConfig=()=>({provider,localToken:env.CATCHUP_LOCAL_TOKEN,key:provider==='openai'?env.OPENAI_API_KEY:undefined,model:provider==='local'?'Qwen3-VL-4B-Instruct':env.OPENAI_MODEL||'gpt-5.4-mini',localBase:env.LOCAL_AI_URL||'http://127.0.0.1:8090',whisperBin:env.WHISPER_BIN,whisperModel:env.WHISPER_MODEL,speechLanguage:env.LOCAL_SPEECH_LANGUAGE||'auto',budget,inputPrice:provider==='local'?0:inputPrice,outputPrice:provider==='local'?0:outputPrice,dataDir,speechModel:provider==='local'?'whisper-small-local':env.SPEECH_MODEL||'gpt-transcribe',speechPrice:provider==='local'?0:speechPrice});
+const profileFile=path.join(dataDir,'game-profile.json');
+let gameProfile=validateProfile(fs.existsSync(profileFile)?JSON.parse(fs.readFileSync(profileFile,'utf8')).profile:'general');
+const captureResolution=()=>provider==='local'?{width:1920,height:1080}:{};
+const analysisConfig=()=>({provider,gameProfile,ocrPython:env.LOCAL_OCR_PYTHON,localToken:env.CATCHUP_LOCAL_TOKEN,key:provider==='openai'?env.OPENAI_API_KEY:undefined,model:provider==='local'?'Qwen3-VL-4B-Instruct':env.OPENAI_MODEL||'gpt-5.4-mini',localBase:env.LOCAL_AI_URL||'http://127.0.0.1:8090',whisperBin:env.WHISPER_BIN,whisperModel:env.WHISPER_MODEL,speechLanguage:env.LOCAL_SPEECH_LANGUAGE||'auto',budget,inputPrice:provider==='local'?0:inputPrice,outputPrice:provider==='local'?0:outputPrice,dataDir,speechModel:provider==='local'?'whisper-small-local':env.SPEECH_MODEL||'gpt-transcribe',speechPrice:provider==='local'?0:speechPrice});
 if(provider==='local')localEndpoint(analysisConfig().localBase,'/health');
 const aiReady=()=>provider==='local'||!!env.OPENAI_API_KEY;
 if(publicUrl && (!/^https:\/\//.test(publicUrl)||publicUrl.length>180)) throw Error('PUBLIC_RECAP_URL must be HTTPS and <=180 characters');
@@ -55,7 +59,7 @@ const bridge=createExtensionBridge({provider,getStatus:()=>({provider,busy,statu
   extensionThrough=packet.endSec;extensionLastSeen=Date.now();s.elapsed=packet.endSec;busy=true;save();
   s.captureStats??={packets:0,audioPackets:0,silentAudioPackets:0};s.captureStats.packets++;if(packet.audio){s.captureStats.audioPackets++;if(packet.audio.silent)s.captureStats.silentAudioPackets++;}
   try{
-   const frames=[];for(const f of packet.frames)frames.push(await prepareFrame(f,layout));
+   const frames=[];for(const f of packet.frames)frames.push(await prepareFrame(f,layout,captureResolution()));
    let evidence=[];
    if(packet.audio){try{const a=await runTranscription(s,packet.audio,analysisConfig(),{save});evidence=a.evidence||[];if(!a.ok)throw Error(a.error);}catch(e){s.gaps.push({startSec:packet.audio.startSec,endSec:packet.audio.endSec,reason:'Local speech unavailable; visual analysis only'});connections.ai=e.message;}}
    if(s.status!=='running')return {ok:false,stopped:true};
@@ -100,7 +104,7 @@ async function tick() {
   lastCapture=Date.now();
   if(busy) {s.gaps.push({startSec:s.elapsed-10,endSec:s.elapsed,reason:'Analyzer busy; sample skipped'});save();return;}
   captureBusy=true;
-  try {batch.push(await prepareFrame(await obs.capture(source,s.elapsed),layout));connections.obs='Connected';if(batch.length>=(provider==='local'?3:6)){const frames=batch;batch=[];void analyzeBatch(frames);}}
+  try {batch.push(await prepareFrame(await obs.capture(source,s.elapsed,captureResolution()),layout,captureResolution()));connections.obs='Connected';if(batch.length>=(provider==='local'?3:6)){const frames=batch;batch=[];void analyzeBatch(frames);}}
   catch(e){connections.obs=e.message;s.gaps.push({startSec:s.elapsed-10,endSec:s.elapsed,reason:'Capture unavailable'});error(e);}
   finally {captureBusy=false;save();}
 }
@@ -124,13 +128,17 @@ const server=http.createServer(async(req,res)=>{
         finally{mediaBusy=false;}
       }
       const b=await body(req);
+      if(url.pathname==='/api/local/profile'){
+        if(s.status==='running'||busy||captureBusy||mediaBusy)throw Error('Pause and wait before changing the game profile');
+        gameProfile=validateProfile(b.profile);fs.writeFileSync(profileFile,JSON.stringify({profile:gameProfile}));s.hudFacts=[];save();return json(res,{ok:true,profile:gameProfile});
+      }
       if(url.pathname==='/api/layout'){
         if(s.status==='running'||busy||captureBusy||mediaBusy)throw Error('Pause and wait before changing the layout');
         layout=validateLayout(b);fs.writeFileSync(layoutFile,JSON.stringify(layout));batch=[];return json(res,{ok:true,layout});
       }
       if(url.pathname==='/api/obs-preview'){
         if(captureBusy||mediaBusy||busy||s.status==='running')throw Error('Pause before inspecting the input');
-        captureBusy=true;try{return json(res,await obs.capture(source,0));}finally{captureBusy=false;}
+        captureBusy=true;try{return json(res,await obs.capture(source,0,captureResolution()));}finally{captureBusy=false;}
       }
       if(url.pathname==='/api/media/start'){
         if(!media||media.id!==b.mediaId)throw Error('Select the current local video first');
@@ -182,7 +190,7 @@ const server=http.createServer(async(req,res)=>{
       if(url.pathname==='/api/local/access')return json(res,{token:bridge.token,provider,port});
       if(url.pathname==='/api/local/health'){
         let ready=false;try{ready=(await fetch(localEndpoint(analysisConfig().localBase,'/health'),{headers:env.CATCHUP_LOCAL_TOKEN?{Authorization:'Bearer '+env.CATCHUP_LOCAL_TOKEN}:{},redirect:'error',signal:AbortSignal.timeout(2000)})).ok;}catch{}
-        return json(res,{provider,ready,speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),model:analysisConfig().model,obs:connections.obs});
+        return json(res,{provider,ready,gameProfile,ocrReady:fs.existsSync(path.join(root,'local-runtime','ocr-packages','rapidocr_onnxruntime')),speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),model:analysisConfig().model,obs:connections.obs});
       }
     }
     if(url.pathname==='/api/layout'||url.pathname.startsWith('/api/media/')){

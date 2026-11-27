@@ -19,6 +19,9 @@ test('offline HTTP workflow, CSRF boundary, cooldown, export and restart persist
    assert.equal((await post('/api/layout',{crop:{x:0,y:0,w:.75,h:1},masks:[]})).status,200);
    assert.equal((await post('/api/layout',{crop:{x:.8,y:0,w:.5,h:1}})).status,400);
    const savedLayout=await(await fetch(base+'/api/layout',{headers:{Cookie:cookie}})).json();assert.equal(savedLayout.crop.w,.75);
+   assert.equal((await post('/api/local/profile',{profile:'tft'},'https://evil.example')).status,403);
+   assert.equal((await post('/api/local/profile',{profile:'invented'})).status,400);
+   assert.equal((await post('/api/local/profile',{profile:'tft'})).status,200);
    assert.equal((await post('/api/media/start',{mediaId:'unknown',start:0,end:30})).status,400);
    assert.equal((await fetch(base+'/api/media/upload',{method:'POST',headers:{Origin:'https://evil.example','Content-Type':'application/octet-stream'},body:'invalid'})).status,403);
    assert.equal((await post('/api/action',{action:'step'},'https://evil.example')).status,403);
@@ -39,6 +42,7 @@ test('offline HTTP workflow, CSRF boundary, cooldown, export and restart persist
    assert.equal((await fetch(base+'/api/recap?minutes=7')).status,400);
    await stop();await start();const persisted=await(await fetch(base+'/api/recap?minutes=5')).json();assert.equal(persisted.events[0].corrected,true);assert.equal(persisted.events[0].summary,change.summary);
    const newPage=await fetch(base),newCookie=newPage.headers.get('set-cookie').split(';')[0];
+   const health=await(await fetch(base+'/api/local/health',{headers:{Cookie:newCookie}})).json();assert.equal(health.gameProfile,'tft');
    const hide=await fetch(base+'/api/editorial',{method:'POST',headers:{'Content-Type':'application/json',Origin:base,Cookie:newCookie},body:JSON.stringify({...change,expectedRevision:1,action:'hide'})});assert.equal(hide.status,200);
    const hidden=await(await fetch(base+'/api/recap')).json();assert.equal(hidden.events.length,0);assert.equal(hidden.frames.length,0);assert.ok(!JSON.stringify(hidden).includes(change.summary));
  }finally{if(proc)await stop();await rm(dir,{recursive:true,force:true});}

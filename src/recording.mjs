@@ -19,7 +19,7 @@ export async function processRecording(s,media,options,config,{save=()=>{},onSta
     const end=Math.min(options.end,start+60),duration=end-start;
     onProgress({status:'extracting',startSec:start,endSec:end});
     const times=[start,start+duration/2,Math.max(start,end-.2)];
-    const frames=[];for(const sec of times)frames.push(await frameReader(media.file,sec,options.layout));
+    const frames=[];for(const sec of times)frames.push(await frameReader(media.file,sec,options.layout,config.provider==='local'?{width:1920,height:1080}:{}));
     let evidence=[];
     if(options.audio){
       try{

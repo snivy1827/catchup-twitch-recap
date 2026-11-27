@@ -1,6 +1,6 @@
 {
   "name": "catchup-twitch-recap",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,6 +13,7 @@
     "test": "node --test tests/*.test.mjs",
     "export": "node scripts/export.mjs",
     "review": "node --env-file-if-exists=.env scripts/start-review.mjs",
-    "demo": "node src/server.mjs"
+    "demo": "node src/server.mjs",
+    "setup-ocr": "node scripts/setup-ocr.mjs"
   }
 }

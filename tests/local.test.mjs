@@ -19,10 +19,10 @@ test('free launcher strips inherited/file cloud keys and provider choices while 
 test('local inference has no paid fallback or credentials, uses constrained aliases and retains the raw result',async()=>{
  const frames=[{id:'private-uuid',sec:10,image:'data:image/jpeg;base64,AA=='}],config={provider:'local',localBase:'http://127.0.0.1:8090',key:'MUST_NOT_LEAVE',model:'local'};
  let request;
- const result=await analyze(frames,'reviewed',config,async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({state:'仍在戰鬥',events:[{summary:'出現對戰畫面',uncertainty:'未見結果',evidenceFrameIds:['f1']}]})}}],usage:{prompt_tokens:50,completion_tokens:30}})};});
+ const result=await analyze(frames,'reviewed',config,async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({scene:'battle'})}}],usage:{prompt_tokens:50,completion_tokens:30}})};});
  assert.equal(request.url,'http://127.0.0.1:8090/v1/chat/completions');assert.ok(!JSON.stringify(request).includes('MUST_NOT_LEAVE'));assert.ok(!request.options.headers.Authorization);
- assert.deepEqual(request.body.response_format.json_schema.schema.properties.events.items.properties.evidenceFrameIds.items.enum,['f1']);
- assert.deepEqual(JSON.parse(result.text).events[0].evidenceFrameIds,['private-uuid']);assert.deepEqual(JSON.parse(result.rawText).events[0].evidenceFrameIds,['f1']);
+ assert.deepEqual(request.body.response_format.json_schema.schema.properties.scene.enum,['map','menu','battle','exploration','preparation','unknown']);
+ assert.equal(JSON.parse(result.text).state,'模型估計畫面類型：戰鬥。未取得可確認的 HUD 數值。');assert.deepEqual(JSON.parse(result.text).events,[]);assert.deepEqual(JSON.parse(result.rawText),{scene:'battle'});
  let calls=0;await assert.rejects(analyze(frames,'',config,async()=>{calls++;throw Error('offline');}),/offline/);assert.equal(calls,1);
  for(const base of ['https://api.example.com','http://169.254.169.254','http://127.0.0.1@evil.example','http://localhost/path','http://localhost/?x=1'])assert.throws(()=>localEndpoint(base,'/health'),/loopback/);
 });
@@ -39,11 +39,11 @@ test('local analysis and speech run without an API key or monetary budget; malfo
 test('local visual analysis never receives the transcript or prior speech notes; speech cannot overwrite visual state',async()=>{
  const requests=[],frames=[{id:'frame',sec:10,image:'data:image/jpeg;base64,AA=='}];
  const result=await analyze(frames,'門關閉',{provider:'local',model:'local',audioEvidence:[{id:'audio',startSec:0,endSec:10,text:'SECRET_SPEECH_PLAN'}]},async(url,options)=>{
-  requests.push(JSON.parse(options.body));const value=requests.length===1?{state:'門仍然關閉',events:[]}:{speechNotes:[{summary:'錄音提到稍後開門',kind:'intent',evidenceAudioIds:['a1']}]};
+  requests.push(JSON.parse(options.body));const value=requests.length===1?{scene:'exploration'}:{speechNotes:[{summary:'錄音提到稍後開門',kind:'intent',evidenceAudioIds:['a1']}]};
   return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(value)}}],usage:{prompt_tokens:10,completion_tokens:5}})};
  });
  assert.equal(requests.length,2);assert.ok(!JSON.stringify(requests[0]).includes('SECRET_SPEECH_PLAN'));assert.ok(JSON.stringify(requests[1]).includes('SECRET_SPEECH_PLAN'));assert.ok(!JSON.stringify(requests[1]).includes('image_url'));
- const d=JSON.parse(result.text);assert.equal(d.state,'門仍然關閉');assert.equal(d.speechNotes[0].evidenceAudioIds[0],'audio');assert.equal(result.requestCount,2);
+ const d=JSON.parse(result.text);assert.match(d.state,/探索/);assert.doesNotMatch(d.state,/開門|SECRET/);assert.equal(d.speechNotes[0].evidenceAudioIds[0],'audio');assert.equal(result.requestCount,2);
  const s=fresh();s.events=[{source:'speech',summary:'SECRET_SPEECH_PLAN',endSec:5}];assert.ok(!modelContext(s,{visualOnly:true}).includes('SECRET_SPEECH_PLAN'));
 });
 test('paired capture rejects web origins, wrong tokens, paid mode and unbounded or malformed media',async()=>{

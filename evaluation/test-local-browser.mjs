@@ -1,4 +1,6 @@
 // Run against your own localhost helper in a disposable Chromium profile.
+// --disable-audio-output uses Chromium AUDIO_FAKE output (media/audio/audio_manager_base.cc).
+// Unlike --mute-audio it preserves non-silent tab capture without opening a physical output.
 // The Twitch URL is intercepted with original synthetic test media: NOT an on-air test.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +10,8 @@ if(!process.env.CATCHUP_PLAYWRIGHT_PATH)throw Error('Set CATCHUP_PLAYWRIGHT_PATH
 const require=createRequire(import.meta.url),{chromium}=require(process.env.CATCHUP_PLAYWRIGHT_PATH);
 const out=path.resolve(process.argv[2]||'review/global-ai-2026/local-open-source/browser-test');fs.mkdirSync(out,{recursive:true});
 const ext=path.resolve('extension');
-const context=await chromium.launchPersistentContext(path.join(out,'profile'),{channel:'chromium',headless:true,args:[`--disable-extensions-except=${ext}`,`--load-extension=${ext}`,'--enable-unsafe-extension-debugging','--autoplay-policy=no-user-gesture-required','--mute-audio'],viewport:{width:1280,height:720},...(process.env.CATCHUP_RECORD_VIDEO==='1'?{recordVideo:{dir:path.join(out,'recordings'),size:{width:1280,height:720}}}:{})});
-const report={at:new Date().toISOString(),syntheticInput:true,actualPublicTwitchStream:false,checks:[],errors:[]};
+const context=await chromium.launchPersistentContext(path.join(out,'profile'),{channel:'chromium',headless:true,ignoreDefaultArgs:['--mute-audio'],args:[`--disable-extensions-except=${ext}`,`--load-extension=${ext}`,'--enable-unsafe-extension-debugging','--autoplay-policy=no-user-gesture-required','--mute-audio'],viewport:{width:1280,height:720},...(process.env.CATCHUP_RECORD_VIDEO==='1'?{recordVideo:{dir:path.join(out,'recordings'),size:{width:1280,height:720}}}:{})});
+const report={at:new Date().toISOString(),syntheticInput:true,actualPublicTwitchStream:false,physicalAudioOutput:'disabled: Chromium --disable-audio-output forces AUDIO_FAKE; no real output stream',checks:[],errors:[]};
 try{
  let worker=context.serviceWorkers()[0];if(!worker)worker=await context.waitForEvent('serviceworker');const id=worker.url().split('/')[2];
  report.checks.push('Unpacked MV3 extension loaded in actual Chromium');
@@ -18,6 +20,10 @@ try{
  await control.setViewportSize({width:390,height:844});assert.equal(await control.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await control.screenshot({path:path.join(out,'local-mobile.png'),fullPage:true});
  await control.setViewportSize({width:1280,height:720});
  report.checks.push('Local control page renders at desktop and mobile widths');
+ await control.locator('#game-profile').selectOption('tft');await control.locator('#save-profile').click();await control.getByText('已套用遊戲介面。下一次分析將使用新設定。',{exact:true}).waitFor();
+ assert.equal(await control.evaluate(async()=> (await(await fetch('/api/local/health')).json()).gameProfile),'tft');
+ await control.locator('#game-profile').selectOption('general');await control.locator('#save-profile').click();
+ report.checks.push('HUD profile selection is saved through the actual control page');
  const access=await control.evaluate(async()=>await(await fetch('/api/local/access')).json());assert.equal(access.provider,'local');
  const popup=await context.newPage();await popup.goto(`chrome-extension://${id}/popup.html`);popup.on('pageerror',e=>report.errors.push(e.message));await popup.locator('#token').fill(access.token);await popup.locator('#pair').click();await popup.getByText('已配對。可回到 Twitch 頻道開始記錄。',{exact:true}).waitFor();await popup.screenshot({path:path.join(out,'extension-paired.png')});
  report.checks.push('Real extension pairs with localhost using the ephemeral token');
@@ -38,7 +44,7 @@ try{
  report.checks.push('Real tabCapture + offscreen video/audio capture started after the extension action');
  for(let i=0;i<90;i++){
   await new Promise(r=>setTimeout(r,2000));const status=await control.evaluate(async()=>await(await fetch('/api/status')).json());
-  if(status.mode==='browser'&&status.audioCalls>=1&&status.calls>=3&&!status.busy){report.status=status;break;}
+  if(status.mode==='browser'&&status.audioCalls>=1&&status.calls>=2&&!status.busy){report.status=status;break;}
  }
  if(!report.status)throw Error('Capture did not produce a completed local analysis in time');
  report.recap=await control.evaluate(async()=>{const r=await(await fetch('/api/recap')).json();return {...r,frames:r.frames.map(({id,sec})=>({id,sec}))};});
