@@ -68,3 +68,11 @@ test('paired capture rejects web origins, wrong tokens, paid mode and unbounded 
   await paid.handle({method:'GET',headers:{origin,authorization:'Bearer '+paid.token}},response,new URL('http://localhost/api/extension/status'));assert.equal(response.status,403);
  }finally{await new Promise(r=>server.close(r));}
 });
+test('local inference reads every captured HUD frame while only the last image defines the current scene',async()=>{
+ const frames=[{id:'earlier',sec:20,image:'data:image/jpeg;base64,AA=='},{id:'middle',sec:40,image:'data:image/jpeg;base64,BB=='},{id:'last',sec:60,image:'data:image/jpeg;base64,CC=='}],seen=[];
+ const result=await analyze(frames,'',{provider:'local',gameProfile:'arceus',hudRecognizer:async f=>{seen.push(f.id);return {frameId:f.id,lines:f.id==='middle'?[{id:'level',frameId:f.id,text:'Lv.18',confidence:.99,region:'player',box:[[.1,.85],[.14,.85],[.14,.88],[.1,.88]]}]:[]};}},async(url,o)=>{
+  const b=JSON.parse(o.body),images=b.messages[1].content.filter(c=>c.type==='image_url');assert.equal(images.length,1);assert.equal(images[0].image_url.url,frames[2].image);
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'{"scene":"exploration"}'}}],usage:{}})};
+ });
+ assert.deepEqual(seen,['earlier','middle','last']);const value=JSON.parse(result.text);assert.deepEqual(value.events[0].evidenceFrameIds,['middle']);assert.match(value.events[0].summary,/18/);assert.doesNotMatch(value.state,/等級 18/);assert.equal(result.ocrFrames.length,3);
+});

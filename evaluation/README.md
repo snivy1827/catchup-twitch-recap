@@ -1,0 +1,33 @@
+# Local evaluation
+
+Run from the repository root with Node.js 24+. Use media you have permission to test. Downloaded recordings, screenshots, references and results belong in the ignored `review/` directory; they are not bundled with the source.
+
+## Unit and HTTP tests
+
+```sh
+node --test tests/*.test.mjs
+```
+
+These tests use mock services and local HTTP endpoints. They establish software behavior, not game-recognition accuracy.
+
+## Actual installed OBS
+
+Start the free local helper (`npm start`) and enable authenticated OBS WebSocket on the same computer. Set its credentials in the private `.env`. Keep streaming and recording stopped and pause CatchUp before each run.
+
+```sh
+node evaluation/verify-local-obs.mjs VIDEO.mp4 LAYOUT.json review/obs-test arceus 40 review
+```
+
+Profiles: `general`, `tft`, `arceus`, `monster`. The minimum published evidence time is 1–300 seconds. Use a unique short tag for a separate scene/source. `general` may produce no visual events and fail this HUD-event acceptance criterion.
+
+The script strips the audio track, mutes the dedicated OBS input, loops that private recording and runs the real capture/helper/model path. It checks published visual evidence, differing latest images for a moving test clip, advancing media cursor, pause and reconnect; it then restores the original program scene. An identical image can also be a legitimate still screen: this moving-input criterion is not a universal freeze detector. Replaying an excerpt is not a continuous full-recording test or an on-air Twitch test. Reports and original failure artifacts should be retained separately.
+
+`capture-obs-checkpoints.mjs` seeks an existing test source, verifies the actual paused cursor and saves rendered frames without inference. Inspect those images and write `reference-before-analysis.json` **before** running:
+
+```sh
+node evaluation/check-hud-accuracy.mjs review/your-checkpoints
+```
+
+Reference format: `{ "author": "who annotated and when", "cases": [{ "profile": "arceus", "sec": 235, "actualMediaSec": 235.016, "scene": ["battle", "menu"], "facts": {"ownLevel": "18"} }] }`. Images are named `arceus-235.png`. References are scored after inference and never supplied to the model. Report missing, wrong and extra fields separately; distinguish raw model scene labels from the final HUD-grounded display. If rules are changed using these cases, subsequent results are same-set regression, not held-out accuracy.
+
+`record-obs-recap.mjs` optionally records a silent browser tour of the real current recap, including event evidence. It needs an external Playwright installation (`CATCHUP_PLAYWRIGHT_PATH`) and installed Chromium (`PLAYWRIGHT_BROWSERS_PATH`). It does not record native OBS desktop controls or start broadcasting. Keep all resulting footage private until its publication scope has been reviewed.

@@ -7,7 +7,7 @@ import {execFile} from 'node:child_process';
 if(!process.env.CATCHUP_PLAYWRIGHT_PATH)throw Error('Set CATCHUP_PLAYWRIGHT_PATH to a local Playwright installation');
 const {chromium}=createRequire(import.meta.url)(process.env.CATCHUP_PLAYWRIGHT_PATH);
 const out=path.resolve(process.argv[2]||'review/obs-recap');fs.mkdirSync(out,{recursive:true});
-const report={at:new Date().toISOString(),scope:'Browser recap of actual OBS source capture; native OBS dock controls tested separately',onAir:false,audioOutput:false,checks:[]};
+const report={at:new Date().toISOString(),sourceVersion:JSON.parse(fs.readFileSync('package.json','utf8')).version,scope:'Browser recap of actual OBS source capture; native OBS dock controls tested separately',onAir:false,audioOutput:false,checks:[]};
 const browser=await chromium.launch({channel:'chromium',headless:true,args:['--mute-audio']});
 const context=await browser.newContext({viewport:{width:1280,height:720},recordVideo:{dir:path.join(out,'raw'),size:{width:1280,height:720}}});
 let recording;
@@ -34,6 +34,12 @@ try{
  await evidenceImage.waitFor({state:'visible',timeout:5000});
  await page.screenshot({path:path.join(out,'recap-with-evidence.png'),fullPage:true});
  await evidenceImage.scrollIntoViewIfNeeded();await page.waitForTimeout(8000);
+ const event=page.locator('details[data-evidence]').first();
+ await event.evaluate(d=>d.open=true);
+ await event.locator('img').first().waitFor({state:'visible',timeout:5000});
+ await event.locator('..').scrollIntoViewIfNeeded();await page.waitForTimeout(5000);
+ await page.screenshot({path:path.join(out,'event-with-evidence.png'),fullPage:true});
+ await event.locator('img').first().scrollIntoViewIfNeeded();await page.waitForTimeout(8000);
  report.checks.push('Actual game summary and referenced screenshot are visible after the publication delay');
  report.state=recap.state;report.frames=recap.frames.map(({id,sec})=>({id,sec}));
  await page.goto('http://localhost:3030/obs-dock');await page.locator('#current').scrollIntoViewIfNeeded();await page.waitForTimeout(5000);
@@ -42,7 +48,7 @@ try{
 }catch(e){report.status='failed';report.error=e.message;process.exitCode=1;}
 finally{await context.close();await browser.close();}
 if(recording){
- const target=path.join(out,'CatchUp-v0.5-OBS-review.mp4');
+ const target=path.join(out,'CatchUp-OBS-review.mp4');
  await new Promise((resolve,reject)=>execFile(process.env.FFMPEG_PATH||'ffmpeg',['-hide_banner','-loglevel','error','-y','-i',recording,'-an','-c:v','libx264','-threads','2','-preset','fast','-crf','21','-pix_fmt','yuv420p',target],{windowsHide:true,timeout:120000},e=>e?reject(e):resolve()));
  report.video=target;
 }

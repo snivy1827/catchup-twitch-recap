@@ -6,11 +6,11 @@ import {analyze} from '../src/vision.mjs';
 const dir=path.resolve(process.argv[2]||'');
 const reference=JSON.parse(fs.readFileSync(path.join(dir,'reference-before-analysis.json'),'utf8'));
 const token=fs.readFileSync('local-runtime/.inference-token','utf8').trim();
-const report={at:new Date().toISOString(),sourceVersion:'0.5.0',referenceAuthor:reference.author,apiCostUSD:0,remoteRequests:0,correct:0,missing:0,wrong:0,extra:0,sceneCorrect:0,cases:[]};
+const report={at:new Date().toISOString(),sourceVersion:JSON.parse(fs.readFileSync('package.json','utf8')).version,referenceAuthor:reference.author,apiCostUSD:0,remoteRequests:0,correct:0,missing:0,wrong:0,extra:0,sceneCorrect:0,cases:[]};
 const fetchLocal=async(url,options)=>{if(!['127.0.0.1','localhost','[::1]'].includes(new URL(url).hostname)){report.remoteRequests++;throw Error('Remote inference is prohibited');}return fetch(url,options);};
 for(const c of reference.cases){
  const id=`${c.profile}-${c.sec}`,image=fs.readFileSync(path.join(dir,id+'.png'));
- const frame={id,sec:c.sec,image:'data:image/png;base64,'+image.toString('base64')};
+ const frame={id,sec:c.actualMediaSec??c.sec,image:'data:image/png;base64,'+image.toString('base64')};
  const started=performance.now();
  const result=await analyze([frame],'',{provider:'local',model:'Qwen3-VL-4B-Instruct',gameProfile:c.profile,localToken:token},fetchLocal);
  fs.writeFileSync(path.join(dir,id+'-result.json'),JSON.stringify(result,null,2));

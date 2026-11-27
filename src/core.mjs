@@ -23,7 +23,8 @@ export function validateObservation(value, frames, audio = []) {
   const ids = new Set(frames.map(f => f.id));
   const events = value.events.map(e => {
     if (typeof e.summary !== 'string' || !e.summary.trim() || e.summary.length > 500 || typeof e.uncertainty !== 'string' || e.uncertainty.length > 300 || !Array.isArray(e.evidenceFrameIds) || !e.evidenceFrameIds.length || e.evidenceFrameIds.some(id => !ids.has(id))) throw Error('Invalid event evidence');
-    return { id: randomUUID(), source:'visual', summary: e.summary, uncertainty: e.uncertainty, evidenceFrameIds: [...new Set(e.evidenceFrameIds)], startSec: frames[0].sec, endSec: frames.at(-1).sec };
+    const evidence=frames.filter(f=>e.evidenceFrameIds.includes(f.id));
+    return { id: randomUUID(), source:'visual', summary: e.summary, uncertainty: e.uncertainty, evidenceFrameIds: [...new Set(e.evidenceFrameIds)], startSec: Math.min(...evidence.map(f=>f.sec)), endSec: Math.max(...evidence.map(f=>f.sec)) };
   });
   if(value.speechNotes!==undefined){
     if(!Array.isArray(value.speechNotes)||value.speechNotes.length>3)throw Error('Invalid speech notes');

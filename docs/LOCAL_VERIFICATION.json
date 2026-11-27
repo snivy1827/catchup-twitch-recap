@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-27T15:48:14.157Z",
-  "sourceVersion": "0.5.1",
+  "at": "2026-11-27T17:10:28.640Z",
+  "sourceVersion": "0.5.2",
   "appProvider": "local",
   "visionModel": "Qwen3-VL-4B-Instruct-Q4_K_M",
   "speechModel": "Whisper small",
@@ -12,7 +12,7 @@
   ],
   "nonLocalInferenceBlocked": true,
   "unitTests": {
-    "passed": 40,
+    "passed": 47,
     "failed": 0
   },
   "ocrInstaller": "completed using Python 3.12 x64; packages isolated in local-runtime",
@@ -115,7 +115,7 @@
   "publication": {
     "officialSubmission": false,
     "newRepository": false,
-    "sourceChanges": "private review build; existing GitHub main remains v0.4.1"
+    "sourceChanges": "private review build; no new repository, push or official submission"
   },
   "scope": "CatchUp free local workflow; no account-wide billing inspection",
   "editorialRealInference": "Repeated corrected HUD reading remained withheld in two actual local requests",
@@ -126,5 +126,77 @@
     "audioTracks": 0,
     "resolution": "1280x720",
     "scope": "Browser recap of actual OBS source capture; native OBS dock controls tested separately"
-  }
+  },
+  "crossGameOBS": {
+    "scope": "Actual installed OBS rendered authorized recordings; no on-air stream, no recording, no audio input or output",
+    "sameSetRegression": {
+      "frames": 9,
+      "expectedFields": 20,
+      "correct": 18,
+      "missing": 2,
+      "wrong": 0,
+      "extra": 0,
+      "independent": false
+    },
+    "newTimepoints": {
+      "frames": 6,
+      "expectedFields": 12,
+      "correct": 9,
+      "missing": 3,
+      "wrong": 0,
+      "extra": 0,
+      "referenceAuthor": "Codex visually annotated before inference; same recordings/layout, not independent user validation",
+      "missingFields": "Three Monster Hunter objective labels",
+      "rawSceneCorrect": 5,
+      "finalArceusHUDOverridesRawScene": true
+    },
+    "runs": [
+      {
+        "game": "arceus",
+        "status": "passed",
+        "elapsedSeconds": 70,
+        "analyzedUntil": 40,
+        "calls": 1,
+        "evidenceFrames": 2,
+        "apiCostUSD": 0,
+        "sourceMovingCheck": true,
+        "restoredOriginalScene": true
+      },
+      {
+        "game": "monster",
+        "status": "passed",
+        "elapsedSeconds": 253,
+        "analyzedUntil": 223,
+        "calls": 4,
+        "evidenceFrames": 10,
+        "apiCostUSD": 0,
+        "sourceMovingCheck": true,
+        "restoredOriginalScene": true
+      },
+      {
+        "game": "arceus",
+        "status": "passed",
+        "elapsedSeconds": 71,
+        "analyzedUntil": 41,
+        "calls": 1,
+        "evidenceFrames": 2,
+        "apiCostUSD": 0,
+        "sourceMovingCheck": true,
+        "restoredOriginalScene": true
+      }
+    ],
+    "input": "80-second silent H264 30fps excerpts; Monster Hunter loops, not five-minute continuous content or two-hour stress test",
+    "baselineIssues": [
+      "Arceus missed intermediate-frame HUD events; OCR now reads all batch frames",
+      "Monster Hunter original 300-second replay had identical last images; cause unresolved; controlled short replay with cursor/image checks did not reproduce"
+    ],
+    "limits": [
+      "Manual crop/masks and fixed HUD layout",
+      "Task labels often omitted",
+      "Raw scene labels can be wrong",
+      "OBS live audio not connected",
+      "No public live Twitch validation or simultaneous gameplay/stream load test"
+    ]
+  },
+  "previousVerificationScope": "Other browser, recording, TFT native-dock and earlier accuracy figures are retained v0.5/v0.5.1 evidence, not new runs of every feature in v0.5.2."
 }
