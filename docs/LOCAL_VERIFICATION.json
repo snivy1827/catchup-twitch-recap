@@ -1,202 +1,95 @@
 {
-  "at": "2026-11-27T17:10:28.640Z",
-  "sourceVersion": "0.5.2",
-  "appProvider": "local",
-  "visionModel": "Qwen3-VL-4B-Instruct-Q4_K_M",
-  "speechModel": "Whisper small",
-  "ocr": "RapidOCR/PPOCRv4 local CPU",
+  "at": "2026-11-27T18:18:53.187Z",
+  "sourceVersion": "0.6.0",
+  "provider": "local",
+  "models": {
+    "vision": "Qwen3-VL-4B-Instruct-Q4_K_M",
+    "speech": "Whisper small",
+    "ocr": "RapidOCR/PPOCRv4"
+  },
   "openaiCredentialSupplied": false,
   "paidProviderRequests": 0,
-  "inferenceDestinations": [
-    "http://127.0.0.1:8090/v1/chat/completions"
-  ],
-  "nonLocalInferenceBlocked": true,
+  "apiCostUSD": 0,
   "unitTests": {
-    "passed": 47,
+    "passed": 56,
     "failed": 0
   },
-  "ocrInstaller": "completed using Python 3.12 x64; packages isolated in local-runtime",
-  "hudEvaluation": {
-    "referenceAuthor": "Codex visual annotation, not independent owner validation",
-    "initialHeldOut": {
-      "frames": 9,
-      "expectedFields": 18,
-      "correct": 16,
-      "missing": 2,
-      "wrong": 0,
-      "extra": 0
-    },
-    "afterFixSameSetRegression": {
-      "frames": 9,
-      "correct": 18,
-      "missing": 0,
-      "wrong": 0,
-      "extra": 0,
-      "independent": false
-    },
-    "rawSceneClassification": {
-      "correct": 7,
-      "frames": 9,
-      "oneCaseAllowsBattleOrExploration": true
-    },
-    "limits": "Small samples from three authorized recordings, fixed layout, not a general accuracy guarantee. Final display avoids claiming TFT battle phase and uses explicit paired battle HUD for Arceus."
+  "obs": {
+    "version": "33.0.0",
+    "nativeAudioFilter": "catchup_audio_tap_v1",
+    "nativeFilterLicense": "GPL-2.0-or-later",
+    "destination": "127.0.0.1 UDP, random port and fresh per-start token",
+    "audioFormat": "OBS planar float downmixed to mono; helper resamples to 16k WAV",
+    "maximumBufferedSeconds": 90,
+    "maximumBufferedBytes": 24000000,
+    "preMute": true,
+    "automaticMicrophoneCreation": false,
+    "sourceAudioAndVideoInputsSelectedIndependently": true,
+    "streamStarted": false,
+    "recordingStarted": false,
+    "audioPlayback": false
   },
-  "recordings": [
+  "runs": [
     {
       "game": "arceus",
-      "inputSeconds": 300,
-      "wallSeconds": 98.9510564,
-      "completed": true,
+      "status": "passed",
+      "elapsedSeconds": 132,
+      "analyzedUntil": 100,
+      "transcriptions": 2,
+      "localModelAndASRCalls": 6,
+      "capturedAudioSeconds": 99.9103125,
+      "packetLoss": 0,
+      "largeCaptureGaps": 0,
       "apiCostUSD": 0,
-      "calls": 14,
-      "audioCalls": 5,
-      "omittedAudioChunks": 1
+      "quotesMatchCapturedTranscripts": true,
+      "sourceMuted": true,
+      "monitoring": "off",
+      "filterRemovedOnPause": true,
+      "restoredOriginalScene": true
     },
     {
       "game": "monster",
-      "inputSeconds": 300,
-      "wallSeconds": 84.8851094,
-      "completed": true,
+      "status": "passed",
+      "elapsedSeconds": 130,
+      "analyzedUntil": 100,
+      "transcriptions": 2,
+      "localModelAndASRCalls": 6,
+      "capturedAudioSeconds": 99.93531250000001,
+      "packetLoss": 1,
+      "largeCaptureGaps": 0,
       "apiCostUSD": 0,
-      "calls": 15,
-      "audioCalls": 5,
-      "omittedAudioChunks": 0
-    },
-    {
-      "game": "tft",
-      "inputSeconds": 300,
-      "wallSeconds": 98.93603089999999,
-      "completed": true,
-      "apiCostUSD": 0,
-      "calls": 15,
-      "audioCalls": 5,
-      "omittedAudioChunks": 0
+      "quotesMatchCapturedTranscripts": true,
+      "sourceMuted": true,
+      "monitoring": "off",
+      "filterRemovedOnPause": true,
+      "restoredOriginalScene": true
     }
   ],
-  "recordingRunScope": "Three complete 5-minute image+audio runs before the final two parser/display refinements; final display separately smoke-tested on two actual frames.",
-  "browser": {
-    "syntheticInput": true,
-    "actualPublicTwitchStream": false,
-    "checks": [
-      "Unpacked MV3 extension loaded in actual Chromium",
-      "Local control page renders at desktop and mobile widths",
-      "HUD profile selection is saved through the actual control page",
-      "Real extension pairs with localhost using the ephemeral token",
-      "Real tabCapture + offscreen video/audio capture started after the extension action",
-      "Captured frames/audio reach local models and produce a recap with zero API cost",
-      "Stopping the extension pauses capture and preserves the existing recap"
-    ],
-    "errors": [],
-    "nonSilentCapturedAudio": true,
-    "physicalOutput": "Chromium AUDIO_FAKE",
-    "stopped": true
-  },
-  "obs": {
+  "dockPage": {
     "status": "passed",
-    "obsVersion": "33.0.0",
-    "scope": "Actual installed OBS + authorized local recording replay, not public Twitch broadcasting",
-    "authenticated": true,
-    "sourceCaptured": true,
-    "publishedVisualObservation": true,
-    "publishedEvidenceFrames": 1,
-    "paused": true,
-    "reconnected": true,
-    "nativeBrowserDockInstalled": true,
-    "nativeBrowserDockStartPauseVerified": true,
-    "nativeDockAnalysisRequests": 3,
-    "apiCostUSD": 0,
-    "sourceHadNoAudioTrack": true,
-    "sourceMuted": true,
-    "obsLiveAudioAnalyzed": false,
-    "streamStarted": false,
-    "recordingStarted": false,
-    "restoredOriginalScene": true
-  },
-  "publication": {
-    "officialSubmission": false,
-    "newRepository": false,
-    "sourceChanges": "private review build; no new repository, push or official submission"
-  },
-  "scope": "CatchUp free local workflow; no account-wide billing inspection",
-  "editorialRealInference": "Repeated corrected HUD reading remained withheld in two actual local requests",
-  "pauseDelayRegression": "Completed live observations release after their remaining publication delay even when collection is paused; no early release.",
-  "obsQuality": "The final native sample omitted a visibly present TFT round 4-2 and the model estimated battle on a preparation board; level 6, currency 29 and highlighted health 71 matched the retained screenshot. Functional acceptance does not establish semantic accuracy.",
-  "reviewFilm": {
-    "seconds": 21.48,
-    "audioTracks": 0,
-    "resolution": "1280x720",
-    "scope": "Browser recap of actual OBS source capture; native OBS dock controls tested separately"
-  },
-  "crossGameOBS": {
-    "scope": "Actual installed OBS rendered authorized recordings; no on-air stream, no recording, no audio input or output",
-    "sameSetRegression": {
-      "frames": 9,
-      "expectedFields": 20,
-      "correct": 18,
-      "missing": 2,
-      "wrong": 0,
-      "extra": 0,
-      "independent": false
-    },
-    "newTimepoints": {
-      "frames": 6,
-      "expectedFields": 12,
-      "correct": 9,
-      "missing": 3,
-      "wrong": 0,
-      "extra": 0,
-      "referenceAuthor": "Codex visually annotated before inference; same recordings/layout, not independent user validation",
-      "missingFields": "Three Monster Hunter objective labels",
-      "rawSceneCorrect": 5,
-      "finalArceusHUDOverridesRawScene": true
-    },
-    "runs": [
-      {
-        "game": "arceus",
-        "status": "passed",
-        "elapsedSeconds": 70,
-        "analyzedUntil": 40,
-        "calls": 1,
-        "evidenceFrames": 2,
-        "apiCostUSD": 0,
-        "sourceMovingCheck": true,
-        "restoredOriginalScene": true
-      },
-      {
-        "game": "monster",
-        "status": "passed",
-        "elapsedSeconds": 253,
-        "analyzedUntil": 223,
-        "calls": 4,
-        "evidenceFrames": 10,
-        "apiCostUSD": 0,
-        "sourceMovingCheck": true,
-        "restoredOriginalScene": true
-      },
-      {
-        "game": "arceus",
-        "status": "passed",
-        "elapsedSeconds": 71,
-        "analyzedUntil": 41,
-        "calls": 1,
-        "evidenceFrames": 2,
-        "apiCostUSD": 0,
-        "sourceMovingCheck": true,
-        "restoredOriginalScene": true
-      }
-    ],
-    "input": "80-second silent H264 30fps excerpts; Monster Hunter loops, not five-minute continuous content or two-hour stress test",
-    "baselineIssues": [
-      "Arceus missed intermediate-frame HUD events; OCR now reads all batch frames",
-      "Monster Hunter original 300-second replay had identical last images; cause unresolved; controlled short replay with cursor/image checks did not reproduce"
-    ],
-    "limits": [
-      "Manual crop/masks and fixed HUD layout",
-      "Task labels often omitted",
-      "Raw scene labels can be wrong",
-      "OBS live audio not connected",
-      "No public live Twitch validation or simultaneous gameplay/stream load test"
+    "scope": "Real dock page in muted Chromium backed by actual OBS; not native CEF mouse-operation validation",
+    "widths": [
+      390,
+      1280
     ]
   },
-  "previousVerificationScope": "Other browser, recording, TFT native-dock and earlier accuracy figures are retained v0.5/v0.5.1 evidence, not new runs of every feature in v0.5.2."
+  "speechHighlights": {
+    "method": "Model selects an existing source-span candidate; exact transcript membership enforced in code",
+    "speakerIdentity": "unverified",
+    "visualFactsReplacedBySpeech": false,
+    "wordErrorRateMeasured": false,
+    "limits": "Mixed game/broadcaster audio, proper names and colloquial speech remain error-prone; quoting prevents additional invented prose but does not fix ASR errors."
+  },
+  "scopeLimits": [
+    "Authorized replay inputs, not on-air Twitch streaming",
+    "Each test analyzes the first 100 seconds of a 150-second input excerpt; remaining tail is not claimed as analyzed",
+    "No separate live microphone or speaker diarization validation",
+    "No two-hour stress test or simultaneous gameplay/encoding load test",
+    "Fixed HUD profiles, manual crop/masks; scene and small-text errors remain possible"
+  ],
+  "publication": {
+    "officialSubmission": false,
+    "pushed": false,
+    "newRepository": false
+  }
 }

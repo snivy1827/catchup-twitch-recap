@@ -101,7 +101,7 @@ export function publicRecap(s, delay = 0, minutes = null, now=Date.now()) {
   const cutoff=Math.max(0,['offline','recording','browser'].includes(s.mode) ? s.elapsed : Math.min(s.elapsed,s.elapsed+afterPause-delay));
   const since=minutes===null ? 0 : Math.max(0,cutoff-minutes*60);
   const released=s.events.filter(e=>!e.hidden && e.endSec<=cutoff).map(visibleEvent).map(e=>({...e,summary:readableEvidenceText(e.summary,s.frames),uncertainty:readableEvidenceText(e.uncertainty,s.frames)}));
-  const events=released.filter(e=>e.endSec>since);
+  const events=released.filter(e=>e.endSec>since||(e.endSec===0&&since===0));
   const allowed = new Set(events.flatMap(e => e.evidenceFrameIds));
   const chapters=[];
   // Derive chapters from reviewed events, not stale persisted text.

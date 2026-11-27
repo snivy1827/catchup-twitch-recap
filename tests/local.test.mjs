@@ -2,13 +2,23 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
-import {analyze} from '../src/vision.mjs';
+import {analyze,localSpeechNotes,speechCandidates} from '../src/vision.mjs';
 import {runAnalysis} from '../src/analysis.mjs';
 import {runTranscription} from '../src/speech.mjs';
 import {fresh,modelContext} from '../src/core.mjs';
 import {localEndpoint} from '../src/local.mjs';
 import {localEnvironment} from '../src/local-env.mjs';
 import {createExtensionBridge,validPacket} from '../src/extension-bridge.mjs';
+test('local speech keeps exact source spans so commands cannot be rewritten as completed actions or invented causes',()=>{
+ const audio=[{id:'a1',text:'蹲下來。我們還是逃走好了。不能抓。'}];
+ const note=quote=>[{quote,evidenceAudioIds:['a1']}];
+ assert.throws(()=>localSpeechNotes(note('有蹲下動作'),audio),/exact transcript span/);
+ assert.throws(()=>localSpeechNotes(note('因不能抓而選擇逃走'),audio),/exact transcript span/);
+ assert.equal(localSpeechNotes(note('蹲下來'),audio)[0].kind,'intent');
+ assert.deepEqual(localSpeechNotes(note('我們還是逃走好了'),audio),[{summary:'錄音提到：「我們還是逃走好了」',kind:'intent',evidenceAudioIds:['a1']}]);
+ assert.throws(()=>localSpeechNotes([{quote:'蹲下來',evidenceAudioIds:['wrong']}],audio),/exact transcript span/);
+ const candidates=speechCandidates([{id:'a1',text:'派他吃欸他叫聲好難聽喔蹲下來'}]);assert.ok(candidates.some(c=>c.quote==='蹲下來'));assert.ok(candidates.every(c=>c.quote.length<=45));
+});
 
 test('free launcher strips inherited/file cloud keys and provider choices while preserving only supported integration settings',()=>{
  const env=localEnvironment({PATH:'system-path',OPENAI_API_KEY:'INHERITED_MUST_NOT_REACH_CHILD',OPENAI_MODEL:'paid',AI_PROVIDER:'openai'},'OPENAI_API_KEY=FILE_MUST_NOT_REACH_CHILD\nAI_PROVIDER=openai\nOBS_PASSWORD="local obs password"\nNODE_OPTIONS=untrusted-file-option\n');
@@ -39,7 +49,7 @@ test('local analysis and speech run without an API key or monetary budget; malfo
 test('local visual analysis never receives the transcript or prior speech notes; speech cannot overwrite visual state',async()=>{
  const requests=[],frames=[{id:'frame',sec:10,image:'data:image/jpeg;base64,AA=='}];
  const result=await analyze(frames,'門關閉',{provider:'local',model:'local',audioEvidence:[{id:'audio',startSec:0,endSec:10,text:'SECRET_SPEECH_PLAN'}]},async(url,options)=>{
-  requests.push(JSON.parse(options.body));const value=requests.length===1?{scene:'exploration'}:{speechNotes:[{summary:'錄音提到稍後開門',kind:'intent',evidenceAudioIds:['a1']}]};
+  requests.push(JSON.parse(options.body));const value=requests.length===1?{scene:'exploration'}:{highlightIds:['s1']};
   return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(value)}}],usage:{prompt_tokens:10,completion_tokens:5}})};
  });
  assert.equal(requests.length,2);assert.ok(!JSON.stringify(requests[0]).includes('SECRET_SPEECH_PLAN'));assert.ok(JSON.stringify(requests[1]).includes('SECRET_SPEECH_PLAN'));assert.ok(!JSON.stringify(requests[1]).includes('image_url'));

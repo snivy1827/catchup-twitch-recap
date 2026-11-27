@@ -24,7 +24,7 @@ export async function runTranscription(s,clip,config,{transcriber=transcribe,sav
     result=await transcriber(clip,config);
     if(config.dataDir)fs.appendFileSync(path.join(config.dataDir,'speech-private.jsonl'),JSON.stringify({at:new Date().toISOString(),sessionId:s.id,id:clip.id,startSec:clip.startSec,endSec:clip.endSec,result})+'\n');
     if(result.omittedReason)return {ok:false,evidence:[],error:result.omittedReason};
-    const evidence={id:clip.id,startSec:clip.startSec,endSec:clip.endSec,text:result.text.trim(),speaker:'unverified'};
+    const evidence={id:clip.id,startSec:clip.startSec,endSec:clip.endSec,text:result.text.trim(),speaker:'unverified',...(clip.origin==='obs-source'?{origin:'obs-source'}:{})};
     return {ok:true,evidence:evidence.text?[evidence]:[]};
   }catch(e){if([401,403,429].includes(e.status))s.status='paused';return {ok:false,error:e.message};}
   finally {

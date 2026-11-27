@@ -31,3 +31,15 @@ node evaluation/check-hud-accuracy.mjs review/your-checkpoints
 Reference format: `{ "author": "who annotated and when", "cases": [{ "profile": "arceus", "sec": 235, "actualMediaSec": 235.016, "scene": ["battle", "menu"], "facts": {"ownLevel": "18"} }] }`. Images are named `arceus-235.png`. References are scored after inference and never supplied to the model. Report missing, wrong and extra fields separately; distinguish raw model scene labels from the final HUD-grounded display. If rules are changed using these cases, subsequent results are same-set regression, not held-out accuracy.
 
 `record-obs-recap.mjs` optionally records a silent browser tour of the real current recap, including event evidence. It needs an external Playwright installation (`CATCHUP_PLAYWRIGHT_PATH`) and installed Chromium (`PLAYWRIGHT_BROWSERS_PATH`). It does not record native OBS desktop controls or start broadcasting. Keep all resulting footage private until its publication scope has been reviewed.
+
+## Real-time selected OBS audio
+
+Build/install the optional native OBS 33 filter as described in native/obs-audio/README.md and restart OBS. With the free helper paused:
+
+```sh
+node evaluation/verify-obs-audio.mjs VIDEO.mp4 LAYOUT.json review/obs-speech arceus 150 final
+```
+
+Arguments end with profile, original video start time, and a unique short scene/source tag. This test creates a 150-second 30 fps excerpt **retaining** its audio, sets the dedicated OBS source to mute and monitoring off, then uses the production native-filter/helper/Whisper/vision path. It waits for two actual transcriptions, published visual observations and at least one speech excerpt. It checks packet statistics, zero API cost, pause, filter removal and scene restoration. Read `analyzedUntil`: completing this bounded test does not imply all 150 seconds were analyzed. Speech is mixed recording audio, not speaker-isolated microphone validation. The test never starts OBS recording or broadcasting.
+
+`test-obs-audio-ui.mjs INPUT_NAME SCENE_NAME OUTPUT` uses a pre-existing muted, monitoring-off test source to validate the actual dock page's opt-in/source/start/pause controls in muted Chromium. It checks service-side packet counts and waits for the async button handler to finish. Browser page operation is not native CEF mouse-operation evidence. Preserve initial failures separately when correcting the test harness.

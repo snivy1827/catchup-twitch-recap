@@ -16,7 +16,7 @@ function localWindow(r){
 }
 function renderRecap(r){
  set('mode',r.mode==='browser'?'PRIVATE VIEWER · LOCAL':r.mode==='offline'?'SCRIPTED FIXTURE':r.mode==='recording'?'RECORDING · SAMPLED AI':r.provenance?'CONTROLLED · REAL AI':'LIVE · VISUAL RECAP');
- set('notice',r.provenance || (r.mode==='offline'?'Scripted observations and original artwork. This mode does not measure AI accuracy.':'AI analyzes sampled images; unseen actions and audio are not reconstructed.'));
+ set('notice',r.provenance || (r.mode==='offline'?'Scripted observations and original artwork. This mode does not measure AI accuracy.':'Sampled game images and optional recorded speech; speaker unverified. Unseen intervals are not reconstructed.'));
  set('current',r.state);set('updated',`Observed through ${time(r.analyzedUntil)} · ${r.events.length} published events${r.status!=='running'?' · '+r.status:''}`);
  set('window-note',r.window?`Showing ${time(r.window.startSec)}–${time(r.window.endSec)}. Missing observations do not establish that nothing happened.`:'Showing all published observations. Choose how long you were away.');
  set('gap-note',`${r.gaps.length} capture/analysis gaps in this view. Evidence images can expire after 100 retained frames.`);

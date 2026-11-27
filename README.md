@@ -44,16 +44,26 @@ Broadcaster installation is unnecessary. The extension captures the selected tab
 1. Enable OBS WebSocket Server under **Tools → WebSocket Server Settings**, keeping authentication enabled.
 2. Put `OBS_PASSWORD=yourOBSpassword` in the project's private .env. The default address is ws://127.0.0.1:4455. Restart CatchUp after changes.
 3. Under **Docks → Custom Browser Docks**, add **CatchUp Local** with URL **http://localhost:3030/obs-dock**.
-4. In the dock, list OBS sources, select your game source, and start image analysis. Pause when finished. Completed observations appear after their remaining publication delay.
+4. In the dock, list OBS sources and select your game image source. For speech, install the optional filter below, enable OBS speech and explicitly select its audio source.
+5. Start analysis, then pause when finished. Completed observations appear after their remaining publication delay.
 
-This is a browser dock, not a native DLL plugin. Live OBS audio is not connected yet. For image-and-speech analysis, use the viewer extension or import a recording with an audio track. You do not need to start broadcasting.
+Live OBS speech needs the optional **Windows x64 / OBS 33 native audio filter**, with Python available:
+
+```sh
+npm run build-obs-audio
+npm run install-obs-audio
+```
+
+The build downloads and verifies an approximately 80 MB official compiler and 19 MB OBS source/header archive into local-runtime/. Installation may require permission to write the plugin directory. Restart OBS while not streaming or recording, then list sources again. See the [audio filter guide](native/obs-audio/README.md).
+
+Select an existing microphone source for broadcaster speech, or a media source containing commentary for a replay test. CatchUp does not automatically open a microphone. The filter taps **pre-mute audio**: an OBS-muted source may still be analyzed; pause CatchUp to stop receipt. The application preserves source volume and monitoring settings. Broadcasting and OBS recording are unnecessary.
 
 ## Improve your results
 
 - On **Recording / game region**, select the complete game picture and mask overlapping facecam, chat and alerts. Region selection is manual.
 - Select a matching HUD profile on the control page and apply it. Profiles cover TFT, Pokémon Legends: Arceus and Monster Hunter. Use **General** when your layout does not match.
 - Only supported, readable fields are reported. General mode classifies scenes without numeric HUD readings.
-- Inspect referenced screenshots. Separate speech notes may mix game dialogue, teammates and broadcaster audio; they do not establish completed game events.
+- Inspect referenced screenshots. Speech highlights select exact transcript excerpts with interval references; they cannot freely invent actions or causes. Transcription can still be wrong. Mixed audio may contain game dialogue, teammates and the broadcaster; speaker identity is unverified and speech does not establish game events.
 - Use the review section on the full control page to correct or hide observations.
 
 You can also upload a recording, select its time interval and audio track, and analyze it from the recording page.
@@ -64,6 +74,7 @@ You can also upload a recording, select its time interval and audio track, and a
 |---|---|
 | Model not ready | Wait for loading; inspect local-runtime/inference.log and available RAM/GPU resources. |
 | OBS disconnected | Check OBS is running, WebSocket is enabled, and the port/password match .env; restart CatchUp after changes. |
+| No OBS speech notes | Install the audio filter, restart OBS, enable speech and select a source with actual audio. Unclear speech can be omitted. |
 | Extension pairing fails | Keep the helper running and copy its current connection code again. |
 | No HUD readings | Install OCR, select a matching profile, and check the game crop and HUD positions. Unsupported or unreadable fields are omitted. |
 | Gaps or delayed results | Reduce GPU load; keep the helper and source tab open. Busy intervals may be skipped. |
@@ -74,4 +85,4 @@ Captures, transcripts and summaries stay in data/local/. They are not automatica
 
 npm start uses free local models with no paid API fallback. Downloads and Twitch playback need internet; inference does not require a cloud AI service.
 
-Source code is [MIT](LICENSE); models and tools retain their own licenses. Obtain appropriate permission before using or sharing third-party streams, games or music.
+The helper and extension use [MIT](LICENSE); the optional OBS native audio filter uses [GPL-2.0-or-later](native/obs-audio/LICENSE). Models and tools retain their own licenses. Obtain appropriate permission before using or sharing third-party streams, games or music.

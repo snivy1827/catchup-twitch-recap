@@ -1,6 +1,6 @@
 # Third-party components for optional local inference
 
-CatchUp source remains MIT licensed. No model weights or third-party executables are included in the source ZIP. `scripts/local-models.json` pins downloaded files with SHA256; the setup script retrieves corresponding license text into local-runtime/.
+CatchUp's Node helper and browser extension remain MIT licensed. The optional native OBS audio filter in native/obs-audio/ is GPL-2.0-or-later, with its full source and LICENSE. No model weights or executables are included in the source ZIP. `scripts/local-models.json` pins downloaded model files with SHA256; the setup script retrieves corresponding license text into local-runtime/.
 
 | Component | Source | License |
 | --- | --- | --- |
@@ -9,6 +9,8 @@ CatchUp source remains MIT licensed. No model weights or third-party executables
 | Whisper small weights | https://huggingface.co/ggerganov/whisper.cpp and https://github.com/openai/whisper | MIT |
 | Qwen3-VL-4B-Instruct GGUF and vision encoder | https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF | Apache-2.0 |
 | FFmpeg, installed separately | https://ffmpeg.org/legal.html | Depends on the selected build; not redistributed here |
+| OBS 33.0.0 headers, optional audio-filter build only | https://github.com/obsproject/obs-studio/tree/33.0.0 | GPL-2.0-or-later; retained in local-runtime, filter source/license included |
+| Zig 0.13.0 portable compiler, optional build only | https://ziglang.org/download/0.13.0/ | MIT and bundled component notices; compiler not redistributed |
 
 Model authors retain their rights. Preserve their licenses/notices when redistributing downloaded assets. MIT permits charging for derivative software; the project intent to offer a free installation does not prohibit others from charging under that license. Tests do not establish model suitability for every game or device. This project is not affiliated with CatchUp.help, Twitch, OBS, Qwen or the model/tool publishers.
 

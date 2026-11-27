@@ -1,3 +1,5 @@
+> 歷史規格：以下保留早期版本的設計與限制，不代表目前功能。最新版安裝、觀眾外掛及 OBS 語音操作請見 [README](README.zh-TW.md)。
+
 > **v0.3 錄影／語音補強：** 本機影片匯入、手動遊戲區域與遮罩、選用音軌轉錄及來源分開的摘要。OBS 即時音訊尚未接上；真實遊戲／自然混音待驗證。[操作與限制](docs/global-ai-2026/STREAM_RECORDING.md)。
 
 > **2026-11-27 · v0.3 LOCAL REVIEW BUILD** — The new Global AI Builder’s Challenge work is documented in [the review guide](docs/global-ai-2026/REVIEW.md) and [event contribution record](docs/global-ai-2026/CHANGES.md). This version has not been uploaded or submitted. Historical v0.1/TwitchCon status below does not establish v0.2 publication or current external-service health.

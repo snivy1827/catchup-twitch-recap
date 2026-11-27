@@ -34,12 +34,19 @@ try{
  await evidenceImage.waitFor({state:'visible',timeout:5000});
  await page.screenshot({path:path.join(out,'recap-with-evidence.png'),fullPage:true});
  await evidenceImage.scrollIntoViewIfNeeded();await page.waitForTimeout(8000);
- const event=page.locator('details[data-evidence]').first();
+ const event=page.locator('details[data-evidence]:has(img)').first();
  await event.evaluate(d=>d.open=true);
  await event.locator('img').first().waitFor({state:'visible',timeout:5000});
  await event.locator('..').scrollIntoViewIfNeeded();await page.waitForTimeout(5000);
  await page.screenshot({path:path.join(out,'event-with-evidence.png'),fullPage:true});
  await event.locator('img').first().scrollIntoViewIfNeeded();await page.waitForTimeout(8000);
+ if(recap.events.some(e=>e.source==='speech')){
+  const speech=page.locator('#cards .card').filter({has:page.locator('.eyebrow',{hasText:'Recorded speech'})}).first();
+  await speech.scrollIntoViewIfNeeded();await page.waitForTimeout(8000);
+  await page.screenshot({path:path.join(out,'speech-with-reference.png'),fullPage:true});
+  report.speechNotes=recap.events.filter(e=>e.source==='speech').map(({summary,speechKind,startSec,endSec})=>({summary,speechKind,startSec,endSec}));
+  report.checks.push('Actual OBS recorded-speech excerpts and interval references visible alongside visual observations');
+ }
  report.checks.push('Actual game summary and referenced screenshot are visible after the publication delay');
  report.state=recap.state;report.frames=recap.frames.map(({id,sec})=>({id,sec}));
  await page.goto('http://localhost:3030/obs-dock');await page.locator('#current').scrollIntoViewIfNeeded();await page.waitForTimeout(5000);

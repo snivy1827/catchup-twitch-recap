@@ -21,6 +21,12 @@ test('analyzed state remains useful when no new event is confirmed',()=>{
  const s=fresh('live');s.elapsed=60;const f=fixtureFrame(0,60);applyObservation(s,{state:'Player is beside three slimes. No confirmed movement.',events:[]},[f]);
  const r=publicRecap(s);assert.equal(r.events.length,0);assert.match(chatText(r),/Player is beside three slimes/);assert.doesNotMatch(chatText(r),/Building the first recap/);
 });
+test('a real observation at session time zero remains visible in a window beginning at zero',()=>{
+ const s=fresh('recording');s.elapsed=40;const f={id:'first',sec:0,image:'data:image/png;base64,AA=='};
+ applyObservation(s,{state:'紀錄選單',events:[{summary:'畫面為紀錄選單',uncertainty:'',evidenceFrameIds:['first']}]},[f]);
+ assert.equal(publicRecap(s,30).events.length,1);assert.equal(publicRecap(s,30,5).events.length,1);
+ s.elapsed=400;s.analyzedUntil=400;assert.equal(publicRecap(s,30,5).events.length,0);
+});
 test('delay suppresses future events and images, chapters retain earlier events',()=>{
  const s=fresh('live');s.elapsed=620;
  for(let i=0;i<10;i++){const f=fixtureFrame(i,(i+1)*60);applyObservation(s,fixtureObservation(i,[f]),[f]);}
