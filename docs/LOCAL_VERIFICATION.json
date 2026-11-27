@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-27T11:37:41.620Z",
-  "sourceVersion": "0.5.0",
+  "at": "2026-11-27T15:48:14.157Z",
+  "sourceVersion": "0.5.1",
   "appProvider": "local",
   "visionModel": "Qwen3-VL-4B-Instruct-Q4_K_M",
   "speechModel": "Whisper small",
@@ -12,7 +12,7 @@
   ],
   "nonLocalInferenceBlocked": true,
   "unitTests": {
-    "passed": 39,
+    "passed": 40,
     "failed": 0
   },
   "ocrInstaller": "completed using Python 3.12 x64; packages isolated in local-runtime",
@@ -92,11 +92,25 @@
     "stopped": true
   },
   "obs": {
-    "status": "not-completed",
-    "reason": "Real OBS WebSocket server has not been enabled; user manual step pending",
+    "status": "passed",
+    "obsVersion": "33.0.0",
+    "scope": "Actual installed OBS + authorized local recording replay, not public Twitch broadcasting",
+    "authenticated": true,
+    "sourceCaptured": true,
+    "publishedVisualObservation": true,
+    "publishedEvidenceFrames": 1,
+    "paused": true,
+    "reconnected": true,
+    "nativeBrowserDockInstalled": true,
+    "nativeBrowserDockStartPauseVerified": true,
+    "nativeDockAnalysisRequests": 3,
+    "apiCostUSD": 0,
+    "sourceHadNoAudioTrack": true,
+    "sourceMuted": true,
+    "obsLiveAudioAnalyzed": false,
     "streamStarted": false,
     "recordingStarted": false,
-    "projectCredentialsAligned": true
+    "restoredOriginalScene": true
   },
   "publication": {
     "officialSubmission": false,
@@ -104,5 +118,13 @@
     "sourceChanges": "private review build; existing GitHub main remains v0.4.1"
   },
   "scope": "CatchUp free local workflow; no account-wide billing inspection",
-  "editorialRealInference": "Repeated corrected HUD reading remained withheld in two actual local requests"
+  "editorialRealInference": "Repeated corrected HUD reading remained withheld in two actual local requests",
+  "pauseDelayRegression": "Completed live observations release after their remaining publication delay even when collection is paused; no early release.",
+  "obsQuality": "The final native sample omitted a visibly present TFT round 4-2 and the model estimated battle on a preparation board; level 6, currency 29 and highlighted health 71 matched the retained screenshot. Functional acceptance does not establish semantic accuracy.",
+  "reviewFilm": {
+    "seconds": 21.48,
+    "audioTracks": 0,
+    "resolution": "1280x720",
+    "scope": "Browser recap of actual OBS source capture; native OBS dock controls tested separately"
+  }
 }

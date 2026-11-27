@@ -93,9 +93,11 @@ export function parseWindow(value) {
   if(![5,10,20].includes(n))throw Error('Choose a 5, 10 or 20 minute window');
   return n;
 }
-export function publicRecap(s, delay = 0, minutes = null) {
+export function publicRecap(s, delay = 0, minutes = null, now=Date.now()) {
   minutes=parseWindow(minutes);
-  const cutoff=Math.max(0,['offline','recording','browser'].includes(s.mode) ? s.elapsed : s.elapsed-delay);
+  // Pausing collection must not freeze already captured evidence in the delay queue.
+  const afterPause=s.mode==='live'&&s.status!=='running'&&Number.isFinite(s.pausedAt)?Math.max(0,(now-s.pausedAt)/1000):0;
+  const cutoff=Math.max(0,['offline','recording','browser'].includes(s.mode) ? s.elapsed : Math.min(s.elapsed,s.elapsed+afterPause-delay));
   const since=minutes===null ? 0 : Math.max(0,cutoff-minutes*60);
   const released=s.events.filter(e=>!e.hidden && e.endSec<=cutoff).map(visibleEvent).map(e=>({...e,summary:readableEvidenceText(e.summary,s.frames),uncertainty:readableEvidenceText(e.uncertainty,s.frames)}));
   const events=released.filter(e=>e.endSec>since);

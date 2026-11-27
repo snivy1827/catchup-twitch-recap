@@ -44,7 +44,7 @@ Broadcaster installation is unnecessary. The extension captures the selected tab
 1. Enable OBS WebSocket Server under **Tools → WebSocket Server Settings**, keeping authentication enabled.
 2. Put `OBS_PASSWORD=yourOBSpassword` in the project's private .env. The default address is ws://127.0.0.1:4455. Restart CatchUp after changes.
 3. Under **Docks → Custom Browser Docks**, add **CatchUp Local** with URL **http://localhost:3030/obs-dock**.
-4. In the dock, list OBS sources, select your game source, and start image analysis. Pause when finished.
+4. In the dock, list OBS sources, select your game source, and start image analysis. Pause when finished. Completed observations appear after their remaining publication delay.
 
 This is a browser dock, not a native DLL plugin. Live OBS audio is not connected yet. For image-and-speech analysis, use the viewer extension or import a recording with an audio track. You do not need to start broadcasting.
 

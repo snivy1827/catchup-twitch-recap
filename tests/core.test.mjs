@@ -27,6 +27,15 @@ test('delay suppresses future events and images, chapters retain earlier events'
  const r=publicRecap(s,30);assert.equal(r.events.length,9);assert.equal(r.frames.length,9);assert.equal(r.chapters.length,0);
  assert.equal(s.chapters.length,1);assert.equal(s.events.length,10);assert.ok(chatText(r,'https://example.org/recap').length<=350);
 });
+test('pausing releases already captured evidence after its remaining delay without exposing it early or advancing past captured time',()=>{
+ const s=fresh('live');s.elapsed=46;s.status='paused';s.pausedAt=100000;
+ const f=fixtureFrame(0,40);applyObservation(s,fixtureObservation(0,[f]),[f]);
+ assert.equal(publicRecap(s,30,null,100000).events.length,0);
+ assert.equal(publicRecap(s,30,null,123000).events.length,0);
+ const released=publicRecap(s,30,null,124000);assert.equal(released.events.length,1);assert.equal(released.frames.length,1);assert.equal(released.publishedThrough,40);
+ assert.equal(publicRecap(s,30,null,200000).publishedThrough,46);
+ s.status='running';assert.equal(publicRecap(s,30,null,200000).events.length,0);
+});
 test('vision sends ordered real images with strict schema and returns chargeable incomplete response',async()=>{
  const frames=[{id:'a',sec:10,image:'data:image/jpeg;base64,AA=='},{id:'b',sec:20,image:'data:image/jpeg;base64,BB=='}];
  const result=await analyze(frames,'Before',{key:'test-key',model:'gpt-5.4-mini'},async(url,opts)=>{

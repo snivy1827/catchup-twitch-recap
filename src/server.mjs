@@ -36,6 +36,7 @@ const aiReady=()=>provider==='local'||!!env.OPENAI_API_KEY;
 if(publicUrl && (!/^https:\/\//.test(publicUrl)||publicUrl.length>180)) throw Error('PUBLIC_RECAP_URL must be HTTPS and <=180 characters');
 let s=fs.existsSync(stateFile)?JSON.parse(fs.readFileSync(stateFile,'utf8')):fresh(env.MODE==='live'?'live':'offline');
 s.status='paused';s.spent+=s.reserved;s.reserved=0;
+if(s.mode==='live'&&!Number.isFinite(s.pausedAt))s.pausedAt=Date.now();
 const save=()=>{fs.writeFileSync(stateFile+'.tmp',JSON.stringify(s));fs.renameSync(stateFile+'.tmp',stateFile);};save();
 const cookie=randomBytes(32).toString('hex');let gate=new Gate(),simGate=new Gate(),batch=[],busy=false,captureBusy=false,lastCapture=0,oauthState=null;
 let connections={obs:'Not connected',ai:'Not tested',twitch:'Not connected'};
@@ -157,8 +158,8 @@ const server=http.createServer(async(req,res)=>{
       }
       if(url.pathname==='/api/action') {
         if(b.action==='new') {if(busy||captureBusy||mediaBusy)throw Error('Wait for the in-flight task');fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh(b.mode==='live'?'live':'offline');gate=new Gate();simGate=new Gate();batch=[];}
-        else if(b.action==='start') {if(!['offline','live'].includes(s.mode))throw Error('Use the recording/extension page, or create a new live/fixture session.');if(s.mode==='live'&&(!aiReady()||!source))throw Error('Configure the selected AI provider and select an OBS source first');s.status='running';s.startedAt=Date.now()-s.elapsed*1000;lastCapture=0;}
-        else if(b.action==='pause'||b.action==='end'){s.status=b.action==='end'?'ended':'paused';batch=[];}
+        else if(b.action==='start') {if(!['offline','live'].includes(s.mode))throw Error('Use the recording/extension page, or create a new live/fixture session.');if(s.mode==='live'&&(!aiReady()||!source))throw Error('Configure the selected AI provider and select an OBS source first');s.status='running';delete s.pausedAt;s.startedAt=Date.now()-s.elapsed*1000;lastCapture=0;}
+        else if(b.action==='pause'||b.action==='end'){s.status=b.action==='end'?'ended':'paused';if(s.mode==='live')s.pausedAt=Date.now();batch=[];}
         else if(b.action==='step'){if(s.mode!=='offline')throw Error('Only available in offline mode');advanceFixture();}
         else throw Error('Unknown action');save();return json(res,{ok:true});
       }

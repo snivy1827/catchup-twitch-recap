@@ -57,11 +57,12 @@ try{
  for(let i=0;i<150;i++){
   await new Promise(r=>setTimeout(r,1000));const current=await api('/api/status'),recap=await api('/api/recap');
   if(current.errors.length)throw Error(current.errors.at(-1).message);
-  if(current.calls>0&&!current.busy&&recap.analyzedUntil>0){completed=true;report.state=recap.state;report.calls=current.calls;report.analyzedUntil=recap.analyzedUntil;report.frameCount=recap.frames.length;report.apiCostUSD=current.spent;break;}
+  if(current.calls>0&&!current.busy&&recap.frames.length>0&&recap.events.some(e=>e.source==='visual')){completed=true;report.state=recap.state;report.calls=current.calls;report.analyzedUntil=recap.analyzedUntil;report.frameCount=recap.frames.length;report.apiCostUSD=current.spent;break;}
  }
  if(!completed)throw Error('OBS capture did not complete a local analysis within the test timeout');
  await api('/api/action',{action:'pause'});
  if((await api('/api/status')).status!=='paused')throw Error('Helper did not pause');
+ if(report.apiCostUSD!==0)throw Error('Acceptance must use the free local provider');
  report.checks.push('Real helper selected source, captured, analyzed locally and paused with retained evidence');
  obs.close();await obs.connect();await obs.request('GetVersion');report.checks.push('Reconnected to the same authenticated OBS server');
  const after=await obs.request('GetStreamStatus');if(after.outputActive)throw Error('Unexpected active stream');
