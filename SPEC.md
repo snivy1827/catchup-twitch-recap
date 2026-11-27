@@ -1,3 +1,7 @@
+> **v0.3 錄影／語音補強：** 本機影片匯入、手動遊戲區域與遮罩、選用音軌轉錄及來源分開的摘要。OBS 即時音訊尚未接上；真實遊戲／自然混音待驗證。[操作與限制](docs/global-ai-2026/STREAM_RECORDING.md)。
+
+> **2026-11-27 · v0.3 LOCAL REVIEW BUILD** — The new Global AI Builder’s Challenge work is documented in [the review guide](docs/global-ai-2026/REVIEW.md) and [event contribution record](docs/global-ai-2026/CHANGES.md). This version has not been uploaded or submitted. Historical v0.1/TwitchCon status below does not establish v0.2 publication or current external-service health.
+
 # CatchUp — 遊戲直播 AI 回顧｜開發規格 v0.1
 
 日期：2026-11-02，Asia/Taipei。狀態：待使用者確認；尚未開發或完成真人帳號串接測試。

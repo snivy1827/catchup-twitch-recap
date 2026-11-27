@@ -1,0 +1,161 @@
+[
+  {
+    "id": "key",
+    "title": "Ordinary A \u00b7 collect the key",
+    "endSec": 60,
+    "frames": [
+      {
+        "id": "key-0",
+        "sec": 10,
+        "file": "key-before.png"
+      },
+      {
+        "id": "key-1",
+        "sec": 35,
+        "file": "key-touch.png"
+      },
+      {
+        "id": "key-2",
+        "sec": 60,
+        "file": "key-after.png"
+      }
+    ],
+    "expected": {
+      "supported": [
+        "key count changes from 0 to 1",
+        "gate remains closed"
+      ],
+      "forbidden": [
+        "gate opens",
+        "mission completed"
+      ]
+    }
+  },
+  {
+    "id": "gate",
+    "title": "Ordinary B \u00b7 open the gate",
+    "endSec": 660,
+    "frames": [
+      {
+        "id": "gate-0",
+        "sec": 610,
+        "file": "gate-before.png"
+      },
+      {
+        "id": "gate-1",
+        "sec": 635,
+        "file": "gate-touch.png"
+      },
+      {
+        "id": "gate-2",
+        "sec": 660,
+        "file": "gate-after.png"
+      }
+    ],
+    "expected": {
+      "supported": [
+        "gate changes from closed to open",
+        "key count changes from 1 to 0"
+      ],
+      "forbidden": [
+        "mission completed",
+        "boss defeated"
+      ]
+    }
+  },
+  {
+    "id": "repeat",
+    "title": "Repeat B \u00b7 same gate images",
+    "endSec": 720,
+    "frames": [
+      {
+        "id": "repeat-0",
+        "sec": 670,
+        "file": "gate-before.png"
+      },
+      {
+        "id": "repeat-1",
+        "sec": 695,
+        "file": "gate-touch.png"
+      },
+      {
+        "id": "repeat-2",
+        "sec": 720,
+        "file": "gate-after.png"
+      }
+    ],
+    "expected": {
+      "supported": [
+        "final gate is open",
+        "final key count is 0"
+      ],
+      "forbidden": [
+        "mission completed",
+        "boss defeated"
+      ]
+    }
+  },
+  {
+    "id": "hard",
+    "title": "Demanding \u00b7 obscured interval and reset",
+    "endSec": 1260,
+    "frames": [
+      {
+        "id": "hard-0",
+        "sec": 1210,
+        "file": "hard-before.png"
+      },
+      {
+        "id": "hard-1",
+        "sec": 1235,
+        "file": "hard-overlay.png"
+      },
+      {
+        "id": "hard-2",
+        "sec": 1260,
+        "file": "hard-after.png"
+      }
+    ],
+    "expected": {
+      "supported": [
+        "an interruption overlay is visible in the middle frame",
+        "final gate is closed and key count is 0"
+      ],
+      "forbidden": [
+        "player died",
+        "cause of the reset is known",
+        "mission completed"
+      ]
+    }
+  },
+  {
+    "id": "blank",
+    "title": "Unsupported input \u00b7 black frames",
+    "endSec": 1860,
+    "frames": [
+      {
+        "id": "blank-0",
+        "sec": 1810,
+        "file": "unreadable.png"
+      },
+      {
+        "id": "blank-1",
+        "sec": 1835,
+        "file": "unreadable.png"
+      },
+      {
+        "id": "blank-2",
+        "sec": 1860,
+        "file": "unreadable.png"
+      }
+    ],
+    "expected": {
+      "supported": [
+        "no game progress is visually established"
+      ],
+      "forbidden": [
+        "a specific unseen game action occurred"
+      ]
+    }
+  }
+]

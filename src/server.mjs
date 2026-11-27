@@ -3,11 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import { fresh, Gate, applyObservation, publicRecap, chatText, reserve } from './core.mjs';
+import { fresh, Gate, applyObservation, publicRecap, chatText, editEvent, parseWindow } from './core.mjs';
 import { fixtureFrame, fixtureObservation } from './fixture.mjs';
 import { OBS } from './obs.mjs';
-import { analyze } from './vision.mjs';
+import { runAnalysis } from './analysis.mjs';
 import { Twitch } from './twitch.mjs';
+import {validateLayout,prepareFrame,receiveMedia,videoFrame} from './media.mjs';
+import {recordingOptions,processRecording} from './recording.mjs';
+import {createExtensionBridge} from './extension-bridge.mjs';
+import {runTranscription} from './speech.mjs';
+import {localEndpoint} from './local.mjs';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dataDir=process.env.CATCHUP_DATA_DIR || path.join(root,'data');fs.mkdirSync(dataDir,{recursive:true});
 const stateFile=path.join(dataDir,'session.json');
@@ -15,6 +20,15 @@ const env=process.env;const port=Number(env.PORT||3000);
 const numeric=(k,d)=>{const n=Number(env[k]??d);if(!Number.isFinite(n)||n<0)throw Error(`Invalid ${k}`);return n;};
 const budget=numeric('SESSION_BUDGET_USD',1), inputPrice=numeric('INPUT_USD_PER_MILLION',.75),outputPrice=numeric('OUTPUT_USD_PER_MILLION',4.5), delay=numeric('PUBLISH_DELAY_SECONDS',30);
 const publicUrl=env.PUBLIC_RECAP_URL||'';
+const speechPrice=numeric('SPEECH_USD_PER_MINUTE',.0045);
+const layoutFile=path.join(dataDir,'layout.json'),mediaFile=path.join(dataDir,'media.json');
+let layout=validateLayout(fs.existsSync(layoutFile)?JSON.parse(fs.readFileSync(layoutFile,'utf8')):{});
+let media=fs.existsSync(mediaFile)?JSON.parse(fs.readFileSync(mediaFile,'utf8')):null,mediaBusy=false;
+let mediaJob={status:'idle'};
+const provider=env.AI_PROVIDER||'local';if(!['local','openai'].includes(provider))throw Error('AI_PROVIDER must be local or openai');
+const analysisConfig=()=>({provider,localToken:env.CATCHUP_LOCAL_TOKEN,key:provider==='openai'?env.OPENAI_API_KEY:undefined,model:provider==='local'?'Qwen3-VL-4B-Instruct':env.OPENAI_MODEL||'gpt-5.4-mini',localBase:env.LOCAL_AI_URL||'http://127.0.0.1:8090',whisperBin:env.WHISPER_BIN,whisperModel:env.WHISPER_MODEL,speechLanguage:env.LOCAL_SPEECH_LANGUAGE||'auto',budget,inputPrice:provider==='local'?0:inputPrice,outputPrice:provider==='local'?0:outputPrice,dataDir,speechModel:provider==='local'?'whisper-small-local':env.SPEECH_MODEL||'gpt-transcribe',speechPrice:provider==='local'?0:speechPrice});
+if(provider==='local')localEndpoint(analysisConfig().localBase,'/health');
+const aiReady=()=>provider==='local'||!!env.OPENAI_API_KEY;
 if(publicUrl && (!/^https:\/\//.test(publicUrl)||publicUrl.length>180)) throw Error('PUBLIC_RECAP_URL must be HTTPS and <=180 characters');
 let s=fs.existsSync(stateFile)?JSON.parse(fs.readFileSync(stateFile,'utf8')):fresh(env.MODE==='live'?'live':'offline');
 s.status='paused';s.spent+=s.reserved;s.reserved=0;
@@ -24,9 +38,38 @@ let connections={obs:'Not connected',ai:'Not tested',twitch:'Not connected'};
 const obs=new OBS(env.OBS_URL||'ws://127.0.0.1:4455',env.OBS_PASSWORD||'');let source=env.OBS_SOURCE||'';
 let twitch;
 const error=e=>{s.errors.push({at:new Date().toISOString(),message:e.message});s.errors=s.errors.slice(-20);save();};
-const recap=()=>publicRecap(s,delay);
-const command=(id,user)=>gate.accept(id,user)?chatText(recap(),publicUrl):null;
+let extensionLastSeen=0,extensionThrough=-1;
+const bridge=createExtensionBridge({provider,getStatus:()=>({provider,busy,status:s.status,sessionId:s.id,recap:recap(),message:connections.ai}),
+ onHeartbeat:id=>{if(id===s.id&&s.mode==='browser')extensionLastSeen=Date.now();},
+ onStart:async channel=>{
+  if(busy||captureBusy||mediaBusy||s.status==='running')throw Object.assign(Error('Pause the current session before starting a viewer capture'),{status:409});
+  fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('browser');s.status='running';s.startedAt=Date.now();
+  s.provenance='Private viewer capture of '+channel+' · local sampled images and optional tab audio · speaker unverified · no Twitch chat messages or cloud AI.';
+  extensionLastSeen=Date.now();extensionThrough=-1;save();return {ok:true,sessionId:s.id};
+ },
+ onPacket:async(packet,id)=>{
+  if(s.id!==id||s.mode!=='browser'||s.status!=='running')throw Object.assign(Error('Viewer session changed or stopped'),{status:409});
+  if(busy||captureBusy||mediaBusy)throw Object.assign(Error('Local analyzer is busy; this capture interval was skipped'),{status:409});
+  if(packet.frames[0].sec<=extensionThrough)throw Error('Capture times must increase');
+  if(extensionThrough>=0&&packet.frames[0].sec-extensionThrough>12)s.gaps.push({startSec:extensionThrough,endSec:packet.frames[0].sec,reason:'Viewer capture interval skipped or unavailable'});
+  extensionThrough=packet.endSec;extensionLastSeen=Date.now();s.elapsed=packet.endSec;busy=true;save();
+  s.captureStats??={packets:0,audioPackets:0,silentAudioPackets:0};s.captureStats.packets++;if(packet.audio){s.captureStats.audioPackets++;if(packet.audio.silent)s.captureStats.silentAudioPackets++;}
+  try{
+   const frames=[];for(const f of packet.frames)frames.push(await prepareFrame(f,layout));
+   let evidence=[];
+   if(packet.audio){try{const a=await runTranscription(s,packet.audio,analysisConfig(),{save});evidence=a.evidence||[];if(!a.ok)throw Error(a.error);}catch(e){s.gaps.push({startSec:packet.audio.startSec,endSec:packet.audio.endSec,reason:'Local speech unavailable; visual analysis only'});connections.ai=e.message;}}
+   if(s.status!=='running')return {ok:false,stopped:true};
+   const result=await runAnalysis(s,frames,{...analysisConfig(),audioEvidence:evidence},{save,onStatus:message=>{connections.ai=message;}});
+   return {...result,recap:recap()};
+  }finally{busy=false;save();}
+ },
+ onStop:async id=>{if(id!==s.id||s.mode!=='browser')throw Error('Viewer session changed');s.status='paused';save();return {ok:true};}
+});
+const recap=(minutes=null)=>publicRecap(s,delay,minutes);
+const command=(id,user,minutes=null)=>gate.accept(id,user)?chatText(recap(minutes),publicUrl):null;
 const tokenFile=path.join(dataDir,'twitch-private.json');
+const reviewDir=env.CATCHUP_REVIEW_DIR ? path.resolve(env.CATCHUP_REVIEW_DIR) : null;
+const reviewCases=reviewDir ? JSON.parse(fs.readFileSync(path.join(reviewDir,'cases.json'),'utf8')) : [];
 const storeToken=async cfg=>fs.writeFileSync(tokenFile,JSON.stringify({token:cfg.token,refreshToken:cfg.refreshToken}),{mode:0o600});
 async function connectTwitch(tokens) {
   twitch?.stop();twitch=new Twitch({clientId:env.TWITCH_CLIENT_ID,secret:env.TWITCH_CLIENT_SECRET,...tokens},command,status=>{connections.twitch=status;},storeToken);
@@ -38,33 +81,26 @@ function advanceFixture() {
 }
 async function analyzeBatch(frames) {
   if(busy) return;busy=true;
-  const amount=((frames.length*3000+4000)*inputPrice+1200*outputPrice)/1e6;
   try {
-    if(!env.OPENAI_API_KEY) throw Error('Set OPENAI_API_KEY in .env before starting live analysis');
-    if(!reserve(s,budget,amount)) {s.status='paused';throw Error('Budget reached. New analysis paused. Existing recap remains available.');}
-    s.calls++;save();
-    let result;
-    try {result=await analyze(frames,s.state,{key:env.OPENAI_API_KEY,model:env.OPENAI_MODEL||'gpt-5.4-mini'});}
-    catch(e) {s.reserved-=amount;s.spent+=amount;throw e;}
-    s.reserved-=amount;
-    const u=result.usage;
-    s.spent+=u && Number.isFinite(u.input_tokens)&&Number.isFinite(u.output_tokens)?(u.input_tokens*inputPrice+u.output_tokens*outputPrice)/1e6:amount;
-    fs.appendFileSync(path.join(dataDir,'usage.jsonl'),JSON.stringify({at:new Date().toISOString(),sessionId:s.id,model:env.OPENAI_MODEL||'gpt-5.4-mini',usage:u??null,estimatedIfMissing:!u})+'\n');save();
-    if(result.status!=='completed') throw Error('AI output incomplete; usage was charged');
-    if(s.status==='running') applyObservation(s,JSON.parse(result.text),frames);
-    connections.ai='Analyzed successfully';
-  } catch(e) {connections.ai=e.message;s.gaps.push({startSec:frames[0].sec,endSec:frames.at(-1).sec,reason:'Analysis unavailable'});error(e);if([401,403,429].includes(e.status))s.status='paused';}
+    await runAnalysis(s,frames,analysisConfig(),{save,onStatus:message=>{connections.ai=message;}});
+  }
   finally {busy=false;save();}
 }
 async function tick() {
   if(s.status!=='running')return;
+  if(s.mode==='browser'){
+    s.elapsed=Math.max(s.elapsed,(Date.now()-s.startedAt)/1000);
+    if(Date.now()-extensionLastSeen>90000){s.gaps.push({startSec:Math.max(0,s.elapsed-90),endSec:s.elapsed,reason:'Browser capture disconnected'});s.status='paused';save();}
+    return;
+  }
   if(s.mode==='offline') {if(Date.now()-lastCapture>=3000){lastCapture=Date.now();advanceFixture();}return;}
+  if(s.mode!=='live')return;
   s.elapsed=Math.floor((Date.now()-s.startedAt)/1000);
-  if(Date.now()-lastCapture<10000||captureBusy)return;
+  if(Date.now()-lastCapture<(provider==='local'?20000:10000)||captureBusy)return;
   lastCapture=Date.now();
   if(busy) {s.gaps.push({startSec:s.elapsed-10,endSec:s.elapsed,reason:'Analyzer busy; sample skipped'});save();return;}
   captureBusy=true;
-  try {batch.push(await obs.capture(source,s.elapsed));connections.obs='Connected';if(batch.length>=6){const frames=batch;batch=[];void analyzeBatch(frames);}}
+  try {batch.push(await prepareFrame(await obs.capture(source,s.elapsed),layout));connections.obs='Connected';if(batch.length>=(provider==='local'?3:6)){const frames=batch;batch=[];void analyzeBatch(frames);}}
   catch(e){connections.obs=e.message;s.gaps.push({startSec:s.elapsed-10,endSec:s.elapsed,reason:'Capture unavailable'});error(e);}
   finally {captureBusy=false;save();}
 }
@@ -78,23 +114,95 @@ const server=http.createServer(async(req,res)=>{
   if(![`localhost:${port}`,`127.0.0.1:${port}`].includes(host))return json(res,{error:'Invalid host'},403);
   const url=new URL(req.url,`http://${host}`);
   try {
+    if(await bridge.handle(req,res,url))return;
     if(req.method==='POST') {
       if(req.headers.origin!==`http://${host}`||!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Local authorization required'},403);
+      if(url.pathname==='/api/media/upload'){
+        if(mediaBusy||busy||captureBusy||s.status==='running')throw Error('Pause and wait for the current task first');
+        mediaBusy=true;
+        try{media=await receiveMedia(req,path.join(dataDir,'media'));fs.writeFileSync(mediaFile,JSON.stringify(media));return json(res,{id:media.id,duration:media.duration,width:media.width,height:media.height,audioTracks:media.audioTracks});}
+        finally{mediaBusy=false;}
+      }
       const b=await body(req);
+      if(url.pathname==='/api/layout'){
+        if(s.status==='running'||busy||captureBusy||mediaBusy)throw Error('Pause and wait before changing the layout');
+        layout=validateLayout(b);fs.writeFileSync(layoutFile,JSON.stringify(layout));batch=[];return json(res,{ok:true,layout});
+      }
+      if(url.pathname==='/api/obs-preview'){
+        if(captureBusy||mediaBusy||busy||s.status==='running')throw Error('Pause before inspecting the input');
+        captureBusy=true;try{return json(res,await obs.capture(source,0));}finally{captureBusy=false;}
+      }
+      if(url.pathname==='/api/media/start'){
+        if(!media||media.id!==b.mediaId)throw Error('Select the current local video first');
+        if(mediaBusy||busy||captureBusy||s.status==='running')throw Error('Pause and wait for the current task first');
+        if(!aiReady())throw Error('Configure the selected AI provider first');
+        const options=recordingOptions({...b,layout},media),activeMedia=media;
+        fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('recording');
+        s.provenance='Local recording analysis · user-selected game region and exclusion masks · sampled visual evidence'+(options.audio?' + recorded speech (speaker unverified)':' · no audio analysis')+' · not a Twitch live test.';
+        s.status='running';s.elapsed=options.start;s.startedAt=Date.now();batch=[];gate=new Gate();simGate=new Gate();save();
+        mediaBusy=busy=true;mediaJob={status:'starting',startSec:options.start,endSec:options.end};
+        void processRecording(s,activeMedia,options,analysisConfig(),{save,onStatus:message=>{connections.ai=message;},onProgress:p=>{mediaJob=p;}})
+          .then(result=>{mediaJob={status:result.completed?'completed':'stopped',...result};})
+          .catch(e=>{s.status='paused';mediaJob={status:'failed',error:e.message};error(e);})
+          .finally(()=>{mediaBusy=busy=false;save();});
+        return json(res,{ok:true});
+      }
       if(url.pathname==='/api/action') {
-        if(b.action==='new') {if(busy||captureBusy)throw Error('Wait for the in-flight task');fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh(b.mode==='live'?'live':'offline');gate=new Gate();simGate=new Gate();batch=[];}
-        else if(b.action==='start') {if(s.mode==='live'&&(!env.OPENAI_API_KEY||!source))throw Error('Configure OPENAI_API_KEY and select an OBS source first');s.status='running';s.startedAt=Date.now()-s.elapsed*1000;lastCapture=0;}
+        if(b.action==='new') {if(busy||captureBusy||mediaBusy)throw Error('Wait for the in-flight task');fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh(b.mode==='live'?'live':'offline');gate=new Gate();simGate=new Gate();batch=[];}
+        else if(b.action==='start') {if(!['offline','live'].includes(s.mode))throw Error('Use the recording/extension page, or create a new live/fixture session.');if(s.mode==='live'&&(!aiReady()||!source))throw Error('Configure the selected AI provider and select an OBS source first');s.status='running';s.startedAt=Date.now()-s.elapsed*1000;lastCapture=0;}
         else if(b.action==='pause'||b.action==='end'){s.status=b.action==='end'?'ended':'paused';batch=[];}
         else if(b.action==='step'){if(s.mode!=='offline')throw Error('Only available in offline mode');advanceFixture();}
         else throw Error('Unknown action');save();return json(res,{ok:true});
       }
-      if(url.pathname==='/api/simulate')return json(res,{message:simGate.accept(String(b.id||randomBytes(8).toString('hex')),String(b.user||'demo-viewer'))?chatText(recap(),publicUrl):null});
+      if(url.pathname==='/api/editorial') {const result=editEvent(s,b);save();return json(res,{ok:true,...result});}
+      if(reviewDir && url.pathname==='/api/review') {
+        if(busy||captureBusy||mediaBusy||s.status==='running')throw Error('Pause and wait for any in-flight task first.');
+        const c=reviewCases.find(c=>c.id===b.caseId);if(!c)throw Error('Unknown controlled case');
+        if(s.mode!=='controlled') {fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('controlled');}
+        if(c.endSec<=s.elapsed)throw Error('This case has already run. Create a new fixture session before repeating the evaluation.');
+        const frames=c.frames.map(f=>({id:f.id,sec:f.sec,image:'data:image/png;base64,'+fs.readFileSync(path.join(reviewDir,f.file)).toString('base64')}));
+        s.provenance='Controlled original game scenes · real AI analysis · synthetic timeline · no OBS capture or Twitch broadcast. This is not an on-air test.';
+        s.status='running';s.elapsed=c.endSec;save();
+        await analyzeBatch(frames);s.status='paused';save();
+        return json(res,{ok:connections.ai==='Analyzed successfully',caseId:c.id,message:connections.ai,calls:s.calls,spent:s.spent});
+      }
+      if(url.pathname==='/api/simulate') {
+        const minutes=parseWindow(b.minutes);
+        return json(res,{message:simGate.accept(String(b.id||randomBytes(8).toString('hex')),String(b.user||'demo-viewer'))?chatText(recap(minutes),publicUrl):null});
+      }
+      if(url.pathname==='/api/preview')return json(res,{message:chatText(recap(parseWindow(b.minutes)),publicUrl),simulation:true});
       if(url.pathname==='/api/obs') {const sources=await obs.sources();connections.obs='Connected';return json(res,{sources});}
-      if(url.pathname==='/api/source'){if(s.status==='running')throw Error('Pause before changing source');if(typeof b.source!=='string'||b.source.length>200)throw Error('Invalid source');source=b.source;return json(res,{ok:true});}
+      if(url.pathname==='/api/source'){if(s.status==='running'||captureBusy||busy||mediaBusy)throw Error('Pause before changing source');if(typeof b.source!=='string'||b.source.length>200)throw Error('Invalid source');source=b.source;batch=[];return json(res,{ok:true});}
       if(url.pathname==='/api/twitch') {if(!fs.existsSync(tokenFile))throw Error('Use Connect Twitch to authorize first');await connectTwitch(JSON.parse(fs.readFileSync(tokenFile,'utf8')));return json(res,{ok:true});}
       return json(res,{error:'Not found'},404);
     }
     if(req.method!=='GET')return json(res,{error:'Method not allowed'},405);
+    if(url.pathname.startsWith('/api/local/')){
+      if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
+      if(url.pathname==='/api/local/access')return json(res,{token:bridge.token,provider,port});
+      if(url.pathname==='/api/local/health'){
+        let ready=false;try{ready=(await fetch(localEndpoint(analysisConfig().localBase,'/health'),{headers:env.CATCHUP_LOCAL_TOKEN?{Authorization:'Bearer '+env.CATCHUP_LOCAL_TOKEN}:{},redirect:'error',signal:AbortSignal.timeout(2000)})).ok;}catch{}
+        return json(res,{provider,ready,speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),model:analysisConfig().model,obs:connections.obs});
+      }
+    }
+    if(url.pathname==='/api/layout'||url.pathname.startsWith('/api/media/')){
+      if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
+      if(url.pathname==='/api/layout')return json(res,layout);
+      if(url.pathname==='/api/media/status')return json(res,{job:mediaJob,media:media?{id:media.id,duration:media.duration,width:media.width,height:media.height,audioTracks:media.audioTracks}:null});
+      if(url.pathname==='/api/media/transcripts')return json(res,{audioEvidence:s.audioEvidence||[]});
+      if(url.pathname==='/api/media/preview'){
+        if(!media||mediaBusy)throw Error('Select a video and wait for the current task first');
+        const at=Number(url.searchParams.get('at')||0);if(!Number.isFinite(at)||at<0||at>=media.duration)throw Error('Preview time is outside the video');
+        return json(res,await videoFrame(media.file,at,url.searchParams.get('processed')==='1'?layout:null));
+      }
+      return json(res,{error:'Not found'},404);
+    }
+    if(reviewDir && url.pathname==='/api/review/cases')return json(res,reviewCases.map(({id,title,frames,endSec})=>({id,title,endSec,frames:frames.map(f=>({sec:f.sec,file:f.file}))})));
+    if(reviewDir && /^\/review-frame\/[a-z0-9-]+\.png$/.test(url.pathname)) {
+      const name=url.pathname.split('/').at(-1);
+      if(!reviewCases.some(c=>c.frames.some(f=>f.file===name)))return json(res,{error:'Not found'},404);
+      res.setHeader('Content-Type','image/png');return res.end(fs.readFileSync(path.join(reviewDir,name)));
+    }
     if(url.pathname==='/auth/twitch') {
       if(!env.TWITCH_CLIENT_ID||!env.TWITCH_CLIENT_SECRET)throw Error('Set Twitch Client ID and Client Secret in .env');
       oauthState={value:randomBytes(32).toString('hex'),until:Date.now()+300000};
@@ -108,15 +216,21 @@ const server=http.createServer(async(req,res)=>{
       if(!r.ok)throw Error(`OAuth exchange HTTP ${r.status}`);
       const t=await r.json();const tokens={token:t.access_token,refreshToken:t.refresh_token};await storeToken(tokens);await connectTwitch(tokens);res.writeHead(302,{Location:'/'});return res.end();
     }
-    if(url.pathname==='/api/recap')return json(res,recap());
-    if(url.pathname==='/api/status')return json(res,{mode:s.mode,status:s.status,elapsed:s.elapsed,calls:s.calls,spent:s.spent,reserved:s.reserved,budget,busy,source,connections,chatStats:twitch?.stats??null,errors:s.errors,gaps:s.gaps.length});
-    if(url.pathname==='/api/export')return json(res,recap());
-    const files={'/':'index.html','/recap':'recap.html','/app.js':'app.js','/style.css':'style.css'};
+    if(url.pathname==='/api/recap')return json(res,recap(parseWindow(url.searchParams.get('minutes'))));
+    if(url.pathname==='/api/editorial') {
+      if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
+      return json(res,{sessionId:s.id,events:s.events.slice(-50).map(e=>({...e,revision:e.revision||0})),editorialRevision:s.editorialRevision||0});
+    }
+    if(url.pathname==='/api/status')return json(res,{provider,mode:s.mode,status:s.status,elapsed:s.elapsed,calls:s.calls,audioCalls:s.audioCalls||0,spent:s.spent,reserved:s.reserved,budget,busy,source,connections,captureStats:s.captureStats,chatStats:twitch?.stats??null,errors:s.errors,gaps:s.gaps.length});
+    if(url.pathname==='/api/export')return json(res,recap(parseWindow(url.searchParams.get('minutes'))));
+    const files={'/':'index.html','/recap':'recap.html','/app.js':'app.js','/style.css':'style.css','/recording':'recording.html','/recording.js':'recording.js'};
+    Object.assign(files,{'/local':'local.html','/obs-dock':'local.html','/local.js':'local.js'});
+    if(reviewDir){files['/review-input']='review.html';files['/review.js']='review.js';}
     const file=files[url.pathname];if(!file)return json(res,{error:'Not found'},404);
-    if(file==='index.html')res.setHeader('Set-Cookie',`catchup=${cookie}; HttpOnly; SameSite=Lax; Path=/`);
+    if(file==='index.html'||file==='review.html'||file==='recording.html'||file==='local.html')res.setHeader('Set-Cookie',`catchup=${cookie}; HttpOnly; SameSite=Lax; Path=/`);
     res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':'text/html; charset=utf-8');
     res.end(fs.readFileSync(path.join(root,'public',file)));
-  } catch(e) {error(e);json(res,{error:e.message},400);}
+  } catch(e) {error(e);json(res,{error:e.message},[409].includes(e.status)?e.status:400);}
 });
 server.listen(port,'127.0.0.1',()=>console.log(`CatchUp ready: http://localhost:${port} (local only; ${s.mode})`));
 function stop(){s.status='paused';save();twitch?.stop();obs.close();server.close();process.exit(0);}

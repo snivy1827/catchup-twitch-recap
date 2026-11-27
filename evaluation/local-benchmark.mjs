@@ -1,0 +1,20 @@
+// Local models only. No .env loading, API key, remote provider or media downloading.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fresh,publicRecap} from '../src/core.mjs';
+import {probeMedia} from '../src/media.mjs';
+import {processRecording} from '../src/recording.mjs';
+const [video,layoutFile,out,startArg='0',endArg='300']=process.argv.slice(2);
+if(!video||!layoutFile||!out)throw Error('Usage: node evaluation/local-benchmark.mjs VIDEO LAYOUT_JSON OUTPUT_DIR [START_SECONDS END_SECONDS]');
+const dir=path.resolve(out);fs.mkdirSync(dir,{recursive:true});
+const runtime=path.resolve('local-runtime');
+const config={provider:'local',localToken:fs.readFileSync(path.join(runtime,'.inference-token'),'utf8').trim(),localBase:'http://127.0.0.1:8090',model:'Qwen3-VL-4B-Instruct-Q4_K_M',whisperBin:path.join(runtime,'whisper','Release','whisper-cli.exe'),whisperModel:path.join(runtime,'ggml-small.bin'),speechLanguage:'zh',speechModel:'whisper-small-local',speechPrice:0,budget:0,inputPrice:0,outputPrice:0,dataDir:dir};
+const media={file:path.resolve(video),...await probeMedia(video)},layout=JSON.parse(fs.readFileSync(layoutFile,'utf8'));
+const s=fresh('recording');s.status='running';s.startedAt=Date.now();s.provenance='Private authorized recording · local Qwen3-VL 4B Q4_K_M + Whisper small · sampled visual evidence + mixed recorded speech; speaker unverified. Not a live Twitch capture.';
+const save=()=>fs.writeFileSync(path.join(dir,'session.json'),JSON.stringify(s));
+const progress=[];const started=performance.now();
+const result=await processRecording(s,media,{start:Number(startArg),end:Number(endArg),audio:!!media.audioTracks.length,track:media.audioTracks[0]?.index,layout},config,{save,onStatus:message=>console.log(message),onProgress:p=>{const item={...p,wallSeconds:Math.round((performance.now()-started)/100)/10};progress.push(item);fs.writeFileSync(path.join(dir,'progress.json'),JSON.stringify(progress,null,2));console.log(JSON.stringify(item));}});
+const r=publicRecap(s,0);
+const report={at:new Date().toISOString(),provider:'local',visionModel:config.model,speechModel:config.speechModel,apiCostUSD:0,wallSeconds:(performance.now()-started)/1000,result,calls:s.calls,audioCalls:s.audioCalls,progress,errors:s.errors,gaps:s.gaps,recap:{...r,frames:r.frames.map(({id,sec})=>({id,sec}))}};
+fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({completed:result.completed,wallSeconds:report.wallSeconds,calls:s.calls,errors:s.errors,apiCostUSD:0}));
+if(!result.completed)process.exitCode=1;

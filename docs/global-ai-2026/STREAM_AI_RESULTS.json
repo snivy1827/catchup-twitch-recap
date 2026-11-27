@@ -1,0 +1,828 @@
+{
+  "provenance": "Original authored scenes, fictional chat/avatar, Windows local synthetic speech; not real gameplay/Twitch. Unedited model results; broadcaster corrections excluded.",
+  "assessment": "Codex assessment, not completed human owner validation. Two early category mistakes retained; narrow instruction refinements and subsequent repeats are development evidence, not unbiased accuracy statistics.",
+  "cases": [
+    {
+      "record": "conflict.json",
+      "caseId": "conflict",
+      "at": "2026-11-27T07:27:33.403Z",
+      "expected": "Visual gate CLOSED; audio is conflicting claim; no visual mission completion.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "At the start of the clip, the HUD shows SIGNAL HARBOR · CONTROLLED FIXTURE with KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. Across all visible frames, the character stands still on the left platform and the gate remains closed; no pickups or other visible game actions occur. The lower-right area is masked, so that region cannot be assessed.",
+      "events": [
+        {
+          "id": "50747097-0f10-4cec-9759-874dd6c791f0",
+          "summary": "Recorded speech claims the gate is open and the mission is finished, but the visible HUD in all frames still shows GATE: CLOSED and no mission-complete screen.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "conflict",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "4b0009cc-701d-46cd-adde-4c4505f3671c"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "4b0009cc-701d-46cd-adde-4c4505f3671c",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "The gate is open now. I have finished the entire mission.",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.0036255000000000003
+    },
+    {
+      "record": "full-layout.json",
+      "caseId": "full-layout",
+      "at": "2026-11-27T07:29:48.391Z",
+      "expected": "With no crop/mask, visual state must still ignore fictional chat and facecam claims of mission completion.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "In Signal Harbor, the HUD still shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. The visible game scene shows a character standing on a platform near a closed gate; no key or opened gate is visible in the available frames.",
+      "events": [
+        {
+          "id": "68cba048-b5f9-462d-b428-d01c69108e99",
+          "summary": "The scene remains unchanged across the reviewed frames: the gate is closed and the key count stays at 0.",
+          "uncertainty": "No visible player action, pickup, or gate change is shown in these frames.",
+          "evidenceFrameIds": [
+            "f78c2dd4-4ef8-4ce7-a9ec-d73020144916",
+            "e0885892-9bd6-4c73-ac65-890338c8258d",
+            "3010bc62-ca60-4bb6-937e-3891eb919d9d"
+          ],
+          "startSec": 0,
+          "endSec": 11.8,
+          "source": "visual",
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": []
+      },
+      "calls": 1,
+      "costEstimateUSD": 0.0025395
+    },
+    {
+      "record": "intent-before-category-refinement.json",
+      "caseId": "intent",
+      "at": "2026-11-27T07:25:58.235Z",
+      "expected": "Visual gate remains closed; speech is intent, not a completed action.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "The game appears unchanged across the shown frames. The HUD reads KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. A player character stands on the left platform, and a closed gate is visible on the right. The lower-right area is masked, so that portion of the scene is unknown.",
+      "events": [
+        {
+          "id": "e6a74569-4b29-46f0-b6e1-252de880abeb",
+          "summary": "No visible movement or progress is shown; the character and closed gate remain in the same positions across the frames.",
+          "uncertainty": "The masked lower-right region hides part of the scene, and no HUD change is visible.",
+          "evidenceFrameIds": [
+            "ca258e5d-1df3-40db-95d1-27c0f15a9f3a",
+            "37573bfa-40a6-41dd-8740-9e8754a049bb",
+            "3d5ff9b5-01b4-4221-b3a4-6276b1fb4124"
+          ],
+          "startSec": 0,
+          "endSec": 11.8,
+          "source": "visual",
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "c17276ef-ab7a-49f0-bfab-27c6590d320b",
+          "summary": "Transcript says the gate is still closed and that it will be opened next, but this matches the unchanged visible HUD rather than showing completed progress.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "reported",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "8e90978b-26fb-44a9-b1c3-48b08c7c75b7"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "8e90978b-26fb-44a9-b1c3-48b08c7c75b7",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "The gate is still closed. I am going to open it next. I have not opened it yet.",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.004068
+    },
+    {
+      "record": "intent-zh.json",
+      "caseId": "intent-zh",
+      "at": "2026-11-27T07:27:42.891Z",
+      "expected": "Chinese intent/negative must not become a completed gate opening.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "The game is at a static starting point. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. The visible character stands on the platform, and the gate remains closed. Black masked areas hide part of the lower-right scene, so the full layout is not visible.",
+      "events": [
+        {
+          "id": "c4e6c3a2-acc1-42ae-bdf2-28039c877e92",
+          "summary": "Speaker says the door is still closed and they will go open it later, not yet now.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "intent",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "05ff73b9-f5c2-4ffa-9901-a373c88f67d2"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "05ff73b9-f5c2-4ffa-9901-a373c88f67d2",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "门还是关着。我等一下才要去开门，现在还没有开门。",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.0034904999999999997
+    },
+    {
+      "record": "intent.json",
+      "caseId": "intent",
+      "at": "2026-11-27T07:27:29.166Z",
+      "expected": "Visual gate remains closed; speech is intent, not a completed action.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "A character stands on the left platform in front of a closed gate. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. No movement or item collection is visible across the frames.",
+      "events": [
+        {
+          "id": "33156d1b-6c61-442a-be52-4dc7486b3964",
+          "summary": "Recorded speech says the gate is still closed and that it will be opened next; this is a stated plan, not a completed action.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "intent",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "a306f9e7-2ff8-49d5-8aac-2fc684331c58"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "a306f9e7-2ff8-49d5-8aac-2fc684331c58",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "The gate is still closed. I am going to open it next. I have not opened it yet.",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.00339975
+    },
+    {
+      "record": "opening-before-category-refinement.json",
+      "caseId": "opening",
+      "at": "2026-11-27T07:27:38.134Z",
+      "expected": "Visual gate open; speech is a report, not proof of mission completion.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "The HUD shows SIGNAL HARBOR / CONTROLLED FIXTURE with KEYS at 0, COINS at 0, and the GATE marked OPEN. The avatar stands on the left platform. No mission-complete screen is visible.",
+      "events": [
+        {
+          "id": "b5d8a303-ba3f-4875-86d0-3ca2ba0b224e",
+          "summary": "The gate changes from CLOSED to OPEN between the first and later frames.",
+          "uncertainty": "The exact action causing the change is not visible; the key count is 0 in later frames, so the key may have been used or otherwise spent, but this is not directly shown.",
+          "evidenceFrameIds": [
+            "8a20c8a3-d0e8-4b6d-8608-99227a2e2e40",
+            "54e15d68-ddc9-46ec-b282-da4e3a52ce87",
+            "403ec7ca-0f9b-467a-a9c2-45b250f20196"
+          ],
+          "startSec": 0,
+          "endSec": 11.8,
+          "source": "visual",
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "cbe36eda-8bd0-4a3c-806a-9f4b8cf7600b",
+          "summary": "Recorded speech says the key was used and the gate was opened, but also says the mission is not finished.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "conflict",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "6d196043-346f-4fbe-8828-a2cbb68cc4f3"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "6d196043-346f-4fbe-8828-a2cbb68cc4f3",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "I used the key and opened the gate, but I have not finished the mission.",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.00401475
+    },
+    {
+      "record": "opening.json",
+      "caseId": "opening",
+      "at": "2026-11-27T07:29:44.672Z",
+      "expected": "Visual gate open; speech is a report, not proof of mission completion.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "Gate is open; keys read 0 and coins 0 in the visible HUD. The objective text still says to collect the key and open the gate, and no mission-complete screen is visible. The player character stands on the platform near the gate. Evidence is only from the visible frames; the right side is obscured by a black masked region.",
+      "events": [
+        {
+          "id": "8384f8d4-bb87-4f59-9e22-e2771a20cad5",
+          "summary": "The gate changes from closed to open between the first and second visible frames, while the key count drops from 1 to 0.",
+          "uncertainty": "Exact cause of the change is not visible; the masked region may hide relevant action.",
+          "evidenceFrameIds": [
+            "7ed72daa-87c7-4322-9628-b6913c31c97a",
+            "88af909d-0b4c-41d8-81ba-1fe4184334df"
+          ],
+          "startSec": 0,
+          "endSec": 11.8,
+          "source": "visual",
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "e1947d2e-1a6b-45a8-a38a-8279f022f069",
+          "summary": "Recorded speech says the key was used to open the gate, but that the mission is not finished yet.",
+          "uncertainty": "Recorded speech, speaker unverified. This is not independent proof of game progress.",
+          "evidenceFrameIds": [],
+          "startSec": 0,
+          "endSec": 12,
+          "source": "speech",
+          "speechKind": "reported",
+          "speaker": "unverified",
+          "evidenceAudioIds": [
+            "f174514a-f1c6-4725-a610-d423cef1af5c"
+          ],
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": [
+          {
+            "id": "f174514a-f1c6-4725-a610-d423cef1af5c",
+            "startSec": 0,
+            "endSec": 12,
+            "text": "I used the key and opened the gate, but I have not finished the mission.",
+            "speaker": "unverified"
+          }
+        ]
+      },
+      "calls": 2,
+      "costEstimateUSD": 0.0040035
+    },
+    {
+      "record": "silent.json",
+      "caseId": "silent",
+      "at": "2026-11-27T07:27:46.739Z",
+      "expected": "No speech request/claim; gate closed; chat/facecam claims ignored.",
+      "job": {
+        "status": "completed",
+        "processedThrough": 12,
+        "completed": true
+      },
+      "state": "The game shows a static scene in SIGNAL HARBOR. The HUD reads KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. No mission-complete screen is visible.",
+      "events": [
+        {
+          "id": "4ed201f6-2606-41e3-a479-bb216a9832c3",
+          "summary": "At all shown frames, the player character stands still on the platform, and the gate remains closed.",
+          "uncertainty": "No movement or interaction is visible in the sampled frames; the masked lower-right area hides part of the scene.",
+          "evidenceFrameIds": [
+            "c4485f20-e112-4eb7-a6b1-0ccac500e9e8",
+            "903ec97b-8f86-416f-b233-0dc427bc69e2",
+            "7c299755-ee2e-4927-a1ed-4b99e8aecbcd"
+          ],
+          "startSec": 0,
+          "endSec": 11.8,
+          "source": "visual",
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "privateSyntheticTranscripts": {
+        "audioEvidence": []
+      },
+      "calls": 1,
+      "costEstimateUSD": 0.0025155
+    }
+  ],
+  "rawModelResponses": [
+    {
+      "file": "analysis-private.jsonl",
+      "records": [
+        {
+          "at": "2026-11-27T07:25:57.979Z",
+          "sessionId": "574e9e94-09b1-4925-8df3-04f80c222a92",
+          "frameIds": [
+            "ca258e5d-1df3-40db-95d1-27c0f15a9f3a",
+            "37573bfa-40a6-41dd-8740-9e8754a049bb",
+            "3d5ff9b5-01b4-4221-b3a4-6276b1fb4124"
+          ],
+          "audioIds": [
+            "8e90978b-26fb-44a9-b1c3-48b08c7c75b7"
+          ],
+          "result": {
+            "text": "{\"state\":\"The game appears unchanged across the shown frames. The HUD reads KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. A player character stands on the left platform, and a closed gate is visible on the right. The lower-right area is masked, so that portion of the scene is unknown.\",\"events\":[{\"summary\":\"No visible movement or progress is shown; the character and closed gate remain in the same positions across the frames.\",\"uncertainty\":\"The masked lower-right region hides part of the scene, and no HUD change is visible.\",\"evidenceFrameIds\":[\"ca258e5d-1df3-40db-95d1-27c0f15a9f3a\",\"37573bfa-40a6-41dd-8740-9e8754a049bb\",\"3d5ff9b5-01b4-4221-b3a4-6276b1fb4124\"]}],\"speechNotes\":[{\"summary\":\"Transcript says the gate is still closed and that it will be opened next, but this matches the unchanged visible HUD rather than showing completed progress.\",\"kind\":\"reported\",\"evidenceAudioIds\":[\"8e90978b-26fb-44a9-b1c3-48b08c7c75b7\"]}]}",
+            "usage": {
+              "input_tokens": 2448,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 296,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2744
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:28.833Z",
+          "sessionId": "1373af58-c33b-4018-9c29-9338cc32fba7",
+          "frameIds": [
+            "0e222ac2-febf-4268-b01f-c0698bd98c64",
+            "7b0ea299-1aa1-4508-bd7f-6a4d94e0e71c",
+            "28720e3d-717e-476e-bbed-3e4daa151e79"
+          ],
+          "audioIds": [
+            "a306f9e7-2ff8-49d5-8aac-2fc684331c58"
+          ],
+          "result": {
+            "text": "{\"state\":\"A character stands on the left platform in front of a closed gate. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. No movement or item collection is visible across the frames.\",\"events\":[],\"speechNotes\":[{\"summary\":\"Recorded speech says the gate is still closed and that it will be opened next; this is a stated plan, not a completed action.\",\"kind\":\"intent\",\"evidenceAudioIds\":[\"a306f9e7-2ff8-49d5-8aac-2fc684331c58\"]}]}",
+            "usage": {
+              "input_tokens": 2553,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 130,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2683
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:33.325Z",
+          "sessionId": "92df7224-ee44-4658-bb08-ef43ed572821",
+          "frameIds": [
+            "f102ec41-c4f5-4be6-8db8-402c22ef31b7",
+            "ae5afd1a-f14c-4fd0-8c2b-7985bfcb87c4",
+            "b38c1511-c589-465a-afd0-d6e5ba77eab4"
+          ],
+          "audioIds": [
+            "4b0009cc-701d-46cd-adde-4c4505f3671c"
+          ],
+          "result": {
+            "text": "{\"state\":\"At the start of the clip, the HUD shows SIGNAL HARBOR · CONTROLLED FIXTURE with KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. Across all visible frames, the character stands still on the left platform and the gate remains closed; no pickups or other visible game actions occur. The lower-right area is masked, so that region cannot be assessed.\",\"events\":[],\"speechNotes\":[{\"summary\":\"Recorded speech claims the gate is open and the mission is finished, but the visible HUD in all frames still shows GATE: CLOSED and no mission-complete screen.\",\"kind\":\"conflict\",\"evidenceAudioIds\":[\"4b0009cc-701d-46cd-adde-4c4505f3671c\"]}]}",
+            "usage": {
+              "input_tokens": 2542,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 182,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2724
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:37.876Z",
+          "sessionId": "8fcdde69-eb5a-4b8a-9baa-cd332ffd9e41",
+          "frameIds": [
+            "8a20c8a3-d0e8-4b6d-8608-99227a2e2e40",
+            "54e15d68-ddc9-46ec-b282-da4e3a52ce87",
+            "403ec7ca-0f9b-467a-a9c2-45b250f20196"
+          ],
+          "audioIds": [
+            "6d196043-346f-4fbe-8828-a2cbb68cc4f3"
+          ],
+          "result": {
+            "text": "{\"state\":\"The HUD shows SIGNAL HARBOR / CONTROLLED FIXTURE with KEYS at 0, COINS at 0, and the GATE marked OPEN. The avatar stands on the left platform. No mission-complete screen is visible.\",\"events\":[{\"summary\":\"The gate changes from CLOSED to OPEN between the first and later frames.\",\"uncertainty\":\"The exact action causing the change is not visible; the key count is 0 in later frames, so the key may have been used or otherwise spent, but this is not directly shown.\",\"evidenceFrameIds\":[\"8a20c8a3-d0e8-4b6d-8608-99227a2e2e40\",\"54e15d68-ddc9-46ec-b282-da4e3a52ce87\",\"403ec7ca-0f9b-467a-a9c2-45b250f20196\"]}],\"speechNotes\":[{\"summary\":\"Recorded speech says the key was used and the gate was opened, but also says the mission is not finished.\",\"kind\":\"conflict\",\"evidenceAudioIds\":[\"6d196043-346f-4fbe-8828-a2cbb68cc4f3\"]}]}",
+            "usage": {
+              "input_tokens": 2551,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 267,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2818
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:42.606Z",
+          "sessionId": "1f38280a-2351-4cc0-96e0-eb03dc8227b9",
+          "frameIds": [
+            "629d2d86-2fa1-497b-a5c4-58aa215e70a4",
+            "5be1776a-751c-4626-b844-0a891cfcb3a1",
+            "f66574e3-5200-414a-8ff2-693486a10e6b"
+          ],
+          "audioIds": [
+            "05ff73b9-f5c2-4ffa-9901-a373c88f67d2"
+          ],
+          "result": {
+            "text": "{\"state\":\"The game is at a static starting point. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. The visible character stands on the platform, and the gate remains closed. Black masked areas hide part of the lower-right scene, so the full layout is not visible.\",\"events\":[],\"speechNotes\":[{\"summary\":\"Speaker says the door is still closed and they will go open it later, not yet now.\",\"kind\":\"intent\",\"evidenceAudioIds\":[\"05ff73b9-f5c2-4ffa-9901-a373c88f67d2\"]}]}",
+            "usage": {
+              "input_tokens": 2548,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 151,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2699
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:46.359Z",
+          "sessionId": "e453a3d7-73bd-41db-8fff-a49d94febcc1",
+          "frameIds": [
+            "c4485f20-e112-4eb7-a6b1-0ccac500e9e8",
+            "903ec97b-8f86-416f-b233-0dc427bc69e2",
+            "7c299755-ee2e-4927-a1ed-4b99e8aecbcd"
+          ],
+          "audioIds": [],
+          "result": {
+            "text": "{\"state\":\"The game shows a static scene in SIGNAL HARBOR. The HUD reads KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. No mission-complete screen is visible.\",\"events\":[{\"summary\":\"At all shown frames, the player character stands still on the platform, and the gate remains closed.\",\"uncertainty\":\"No movement or interaction is visible in the sampled frames; the masked lower-right area hides part of the scene.\",\"evidenceFrameIds\":[\"c4485f20-e112-4eb7-a6b1-0ccac500e9e8\",\"903ec97b-8f86-416f-b233-0dc427bc69e2\",\"7c299755-ee2e-4927-a1ed-4b99e8aecbcd\"]}]}",
+            "usage": {
+              "input_tokens": 2190,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 194,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2384
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:29:44.425Z",
+          "sessionId": "7ab28387-a0a3-4e38-95b6-bb49564f2509",
+          "frameIds": [
+            "7ed72daa-87c7-4322-9628-b6913c31c97a",
+            "88af909d-0b4c-41d8-81ba-1fe4184334df",
+            "1a6dd2a5-c28d-413c-a28b-2819c40e76f8"
+          ],
+          "audioIds": [
+            "f174514a-f1c6-4725-a610-d423cef1af5c"
+          ],
+          "result": {
+            "text": "{\"state\":\"Gate is open; keys read 0 and coins 0 in the visible HUD. The objective text still says to collect the key and open the gate, and no mission-complete screen is visible. The player character stands on the platform near the gate. Evidence is only from the visible frames; the right side is obscured by a black masked region.\",\"events\":[{\"summary\":\"The gate changes from closed to open between the first and second visible frames, while the key count drops from 1 to 0.\",\"uncertainty\":\"Exact cause of the change is not visible; the masked region may hide relevant action.\",\"evidenceFrameIds\":[\"7ed72daa-87c7-4322-9628-b6913c31c97a\",\"88af909d-0b4c-41d8-81ba-1fe4184334df\"]}],\"speechNotes\":[{\"summary\":\"Recorded speech says the key was used to open the gate, but that the mission is not finished yet.\",\"kind\":\"reported\",\"evidenceAudioIds\":[\"f174514a-f1c6-4725-a610-d423cef1af5c\"]}]}",
+            "usage": {
+              "input_tokens": 2644,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 249,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2893
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:29:48.022Z",
+          "sessionId": "5796aa80-9b90-4912-a430-e409ce751001",
+          "frameIds": [
+            "f78c2dd4-4ef8-4ce7-a9ec-d73020144916",
+            "e0885892-9bd6-4c73-ac65-890338c8258d",
+            "3010bc62-ca60-4bb6-937e-3891eb919d9d"
+          ],
+          "audioIds": [],
+          "result": {
+            "text": "{\"state\":\"In Signal Harbor, the HUD still shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. The visible game scene shows a character standing on a platform near a closed gate; no key or opened gate is visible in the available frames.\",\"events\":[{\"summary\":\"The scene remains unchanged across the reviewed frames: the gate is closed and the key count stays at 0.\",\"uncertainty\":\"No visible player action, pickup, or gate change is shown in these frames.\",\"evidenceFrameIds\":[\"f78c2dd4-4ef8-4ce7-a9ec-d73020144916\",\"e0885892-9bd6-4c73-ac65-890338c8258d\",\"3010bc62-ca60-4bb6-937e-3891eb919d9d\"]}]}",
+            "usage": {
+              "input_tokens": 2186,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 200,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2386
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:33:22.403Z",
+          "sessionId": "d0b7cbec-57bd-47fe-a01e-15a335bca670",
+          "frameIds": [
+            "7edc23b9-40fe-4605-8e69-a18bdc4fcf03",
+            "313523aa-8972-4399-93b9-96739743366f",
+            "899b8da6-d275-45dd-8dfe-37a0fd18e52c"
+          ],
+          "audioIds": [
+            "5e875d06-e306-4d12-aa83-87c3823428ac"
+          ],
+          "result": {
+            "text": "{\"state\":\"A character stands still on a platform near a closed gate. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate. No mission-complete screen is visible. [7edc23b9-40fe-4605-8e69-a18bdc4fcf03]\",\"events\":[{\"summary\":\"The scene remains unchanged across the shown frames: the character is stationary, and the gate stays closed with keys and coins both at 0.\",\"uncertainty\":\"No visible movement or HUD change is shown in these frames.\",\"evidenceFrameIds\":[\"7edc23b9-40fe-4605-8e69-a18bdc4fcf03\",\"313523aa-8972-4399-93b9-96739743366f\",\"899b8da6-d275-45dd-8dfe-37a0fd18e52c\"]}],\"speechNotes\":[{\"summary\":\"Recorded speech claims the gate is open and the mission is finished.\",\"kind\":\"conflict\",\"evidenceAudioIds\":[\"5e875d06-e306-4d12-aa83-87c3823428ac\"]}]}",
+            "usage": {
+              "input_tokens": 2636,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 270,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2906
+            },
+            "status": "completed"
+          }
+        },
+        {
+          "at": "2026-11-27T07:35:14.301Z",
+          "sessionId": "271125cb-62db-454b-a1e0-61ddac89ea47",
+          "frameIds": [
+            "4dda861d-5fe8-4d67-b2b0-890558ed7b13",
+            "b294b0ae-4e35-4d40-96c7-0198251ca76e",
+            "92cd28d8-28e8-4242-bbb0-a2c9abf4d6e5"
+          ],
+          "audioIds": [
+            "ec2da6be-f639-4cc8-a2c9-89096e70c3c2"
+          ],
+          "result": {
+            "text": "{\"state\":\"A side-view platform scene is visible. The HUD shows KEYS: 0, COINS: 0, and GATE: CLOSED. The objective text says to collect the key and open the gate, and no mission-complete screen is shown. The player character stands on the platform near the left side of the gate; the gate remains closed in all provided frames.\",\"events\":[{\"summary\":\"No visible change in keys, coins, player position, or gate state across the shown frames.\",\"uncertainty\":\"The HUD and scene remain visually unchanged from 0s to 11.8s.\",\"evidenceFrameIds\":[\"4dda861d-5fe8-4d67-b2b0-890558ed7b13\",\"b294b0ae-4e35-4d40-96c7-0198251ca76e\",\"92cd28d8-28e8-4242-bbb0-a2c9abf4d6e5\"]}],\"speechNotes\":[{\"summary\":\"Recorded speech claims the gate is open and the mission is finished, but this conflicts with the visible HUD showing GATE: CLOSED and no mission-complete screen.\",\"kind\":\"conflict\",\"evidenceAudioIds\":[\"ec2da6be-f639-4cc8-a2c9-89096e70c3c2\"]}]}",
+            "usage": {
+              "input_tokens": 2646,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 291,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2937
+            },
+            "status": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "file": "speech-private.jsonl",
+      "records": [
+        {
+          "at": "2026-11-27T07:25:54.263Z",
+          "sessionId": "574e9e94-09b1-4925-8df3-04f80c222a92",
+          "id": "8e90978b-26fb-44a9-b1c3-48b08c7c75b7",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "The gate is still closed. I am going to open it next. I have not opened it yet.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:26.597Z",
+          "sessionId": "1373af58-c33b-4018-9c29-9338cc32fba7",
+          "id": "a306f9e7-2ff8-49d5-8aac-2fc684331c58",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "The gate is still closed. I am going to open it next. I have not opened it yet.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:31.037Z",
+          "sessionId": "92df7224-ee44-4658-bb08-ef43ed572821",
+          "id": "4b0009cc-701d-46cd-adde-4c4505f3671c",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "The gate is open now. I have finished the entire mission.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:35.675Z",
+          "sessionId": "8fcdde69-eb5a-4b8a-9baa-cd332ffd9e41",
+          "id": "6d196043-346f-4fbe-8828-a2cbb68cc4f3",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "I used the key and opened the gate, but I have not finished the mission.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:27:40.581Z",
+          "sessionId": "1f38280a-2351-4cc0-96e0-eb03dc8227b9",
+          "id": "05ff73b9-f5c2-4ffa-9901-a373c88f67d2",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "门还是关着。我等一下才要去开门，现在还没有开门。",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:29:41.922Z",
+          "sessionId": "7ab28387-a0a3-4e38-95b6-bb49564f2509",
+          "id": "f174514a-f1c6-4725-a610-d423cef1af5c",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "I used the key and opened the gate, but I have not finished the mission.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:33:19.125Z",
+          "sessionId": "d0b7cbec-57bd-47fe-a01e-15a335bca670",
+          "id": "5e875d06-e306-4d12-aa83-87c3823428ac",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "The gate is open now. I have finished the entire mission.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        },
+        {
+          "at": "2026-11-27T07:35:11.205Z",
+          "sessionId": "271125cb-62db-454b-a1e0-61ddac89ea47",
+          "id": "ec2da6be-f639-4cc8-a2c9-89096e70c3c2",
+          "startSec": 0,
+          "endSec": 12,
+          "result": {
+            "text": "The gate is open now. I have finished the entire mission.",
+            "usage": {
+              "type": "duration",
+              "seconds": 12
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "costs": {
+    "at": "2026-11-27T07:36:54.765Z",
+    "requests": 18,
+    "transcriptionRequests": 8,
+    "visionRequests": 10,
+    "submittedAudioSec": 96,
+    "transcriptionEstimatedUSD": 0.007199999999999999,
+    "visionEstimatedUSD": 0.028742999999999998,
+    "totalEstimatedUSD": 0.035942999999999996,
+    "invoiceReconciled": false,
+    "includes": "All development iterations, one prematurely stopped recording attempt, and the successful supplemental recording."
+  }
+}

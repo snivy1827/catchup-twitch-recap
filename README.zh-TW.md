@@ -1,49 +1,104 @@
-# CatchUp｜遊戲直播 AI 回顧 v0.1
+# CatchUp Local｜開源本機直播回顧
 
-目前已完成離線 demo，並通過真實 OBS → OpenAI → Twitch `!recap` 回覆與冷卻驗證。這次使用主播本人帳號在未開台的真實聊天室測試，尚未測第二位觀眾帳號或開台串流。九項自動測試通過，詳見 [Twitch 驗證紀錄](docs/TWITCH_VALIDATION.md)。已於 2026-11-02 投稿 Codex x TwitchCon Hackathon，Devpost 已顯示投稿成功；尚無得獎結果。
+**觀眾可以自行啟用，主播也能透過 OBS 控制；AI 在自己的電腦執行，不需購買 API。**
 
-## 離線啟動
+[English](README.md) · [完整安裝與限制](docs/LOCAL_OPEN_SOURCE.md) · [第三方授權](docs/THIRD_PARTY.md)
 
-需要 Node.js 24 以上，不需要 npm 或安裝套件。在專案資料夾執行：
+> **v0.4 原型，請先看限制：** 觀眾外掛已在獨立 Chromium 用自製素材驗證。三款授權遊戲錄影也完成本機分析，但遊戲辨識品質尚未通過。本輪 OBS 實機連線失敗；這不是正式商用服務，也不是已發布的 OBS 原生外掛。
 
-```sh
-node src/server.mjs
-```
+## 免費模型與費用
 
-開啟 http://localhost:3000 。
+| 工作 | 本機元件 |
+|---|---|
+| 遊戲畫面理解 | Qwen3-VL-4B-Instruct，Q4_K_M 模型及 Q8 視覺編碼器 |
+| 語音轉文字 | Whisper small，透過 whisper.cpp 執行 |
+| 畫面／語音摘要 | llama.cpp 執行 Qwen，畫面與語音分開推論 |
 
-1. 按「＋ Simulate one minute」加入一分鐘的固定測試事件與圖片。
-2. 按 Start session，每三秒自動推進一分鐘的模擬劇情；Pause 暫停、End 結束。
-3. 按 Send 模擬 `!recap`，第二次會顯示冷卻，不會呼叫 AI 或發送 Twitch 訊息。
-4. 開 Viewer recap 檢視觀眾頁。十分鐘後產生章節筆記。
-5. New session 會封存上一場；伺服器重啟後保留資料並維持暫停。
+**按照以下免費啟動流程，不使用 OpenAI 或其他付費推論 API。** 啟動器強制選擇 local，移除傳給子程序的 OPENAI_* 環境變數，也不採用 .env 裡的雲端金鑰或模型選擇。模型失敗不會自動改用付費服務，不需要 AI 訂閱或自行申請 API 金鑰。
 
-所有離線畫面與事件皆為自製測試素材，不能用來證明 AI 辨識準確率。
+軟體與模型可免費下載，仍會使用你的 CPU／顯示卡、記憶體、電力與網路。首次下載約 3.5 GB；NVIDIA CUDA 工具另約 0.8 GB。下載及 Twitch 播放需要網路，AI 推論在本機完成。程式自動產生的本機連線憑證只用來保護 localhost，不是購買的 AI 金鑰。
 
-## 真實串接
+原始碼保留舊版 OpenAI 介面供明確選用者使用；若繞過免費啟動器、手動改成 AI_PROVIDER=openai，可能產生費用。以下安裝不需要這個模式，觀眾擷取端點也拒絕連接該模式。
 
-將 `.env.example` 複製為 `.env`；金鑰僅填本機檔案，不貼到聊天。
+## 快速開始：Windows x64
 
-- OpenAI：填 `OPENAI_API_KEY`，確認模型可用與單價。預設每場預算 US$1，非供應商保證的硬上限。
-- OBS：啟用 Tools → WebSocket Server Settings、設定密碼，在 `.env` 填 `OBS_PASSWORD`。
-- 用 `node --env-file=.env src/server.mjs` 啟動。List OBS sources → 選遊戲來源 → Use → 建立 Live 場次 → Start。
-- Twitch：依 [串接指引](docs/TWITCH_SETUP.md) 建立應用程式、填 Client ID/Secret、Connect Twitch。第一版以主播本人身分回覆。
-- 第一輪需收集六張截圖，約一分鐘，再加 AI 處理與公開延遲時間。
+先安裝 **Node.js 24 以上**及 **FFmpeg／ffprobe**，確認可由 PATH 執行。下載或 clone 本倉庫，在專案資料夾執行：
 
-## 交付與限制
+~~~sh
+node scripts/setup-local.mjs
+node scripts/start-local.mjs
+~~~
 
-- `node --test tests/*.test.mjs` 執行自動化測試；限定 tests 目錄，避免掃描 dist 內的驗證副本，需允許本機 localhost 測試服務。
-- `scripts/package.ps1` 產生 ZIP；不含 `.env`、本機 token、真實截圖、資料與私人背景。
-- 本機 viewer 網址不能給其他觀眾使用。執行 `node --env-file-if-exists=.env scripts/export.mjs`，只將 exports 中四個公開檔案上傳靜態主機；這是手動更新的快照，不會自動同步。
-- 第一版未做音訊、逐秒影片理解、全語系切換、刪除場次按鈕或自動發布。章節是既有事件的文字彙整，不另付費呼叫 AI。
-- 調整公開延遲避免比 Twitch 播放更早顯示結果。抽樣可能漏掉瞬間事件，不補編未看到的動作。
-- 詳細英文文件見 [README](README.md)、[實作差異](docs/IMPLEMENTATION.md)、[驗證紀錄](docs/verification.md)。
+也可以依序雙擊 **安裝免費模型.cmd**、**啟動免費本機版.cmd**。保持啟動器運作，開啟 **http://localhost:3030/local**。
 
-## 作品、分工與投稿
+安裝器從官方來源下載固定 SHA256 的工具與模型，放在 local-runtime/，並保留授權文件。偵測到 NVIDIA 時使用可攜式 CUDA 工具，不會更新顯示卡驅動；其他電腦可嘗試 Vulkan，但不保證相容性。更換後端前先閱讀完整指南。
 
-- [Devpost 已投稿作品](https://devpost.com/software/catchup-visual-recaps-for-twitch)｜[公開英文示範影片，約 2:45](https://www.youtube.com/watch?v=hYGgMk6Mikw)｜[一頁式作品集 PDF](docs/portfolio.zh-TW.pdf)｜[可修改 HTML](docs/portfolio.zh-TW.html)
-- **張育瑄的角色：**提出使用情境，決定視覺優先、功能範圍、成本限制與驗收條件，操作帳號授權與 OBS 設定，提供回饋並確認投稿。
-- **Codex 的協助：**產生與修改程式、測試與文件，協助整合除錯、執行檢查及準備示範與投稿素材。本作品為 AI 協作開發，不宣稱全部程式碼由本人獨立撰寫。
-- 尚無使用者留存、節省工時、大量使用或得獎的量化成果。
-- 本機自動分析已暫停，不影響他人獨立執行。全新下載版本可免金鑰離線驗證；真實串接須自行設定金鑰與授權，費用由該金鑰所屬專案負擔。
-- [最新驗證總覽](docs/verification.md)｜[投稿紀錄](docs/SUBMISSION.md)。ZIP 仍只是交付附件，不等於投稿證明。
+測試機為 RTX 4050 Laptop 6 GB、約 32 GB RAM；這是已測配置，不是最低規格保證。Linux／macOS、低記憶體裝置及同時遊戲／直播的效能尚未驗證。應用程式不需要 npm install。
+
+## 觀眾自行安裝外掛
+
+1. Chrome 開啟 chrome://extensions，或 Edge 開啟 edge://extensions，啟用「開發人員模式」。
+2. 選「載入未封裝項目」，選取本倉庫的 **extension/** 資料夾。
+3. 到本機控制頁複製臨時連線碼，貼入外掛配對。本機程式重啟後需重新配對。
+4. 回到想看的 Twitch 頻道，開啟外掛，選擇是否分析分頁音訊，再開始記錄。
+5. 點「查看我的回顧」閱讀結果；按停止或關閉來源分頁即可停止擷取。
+
+不需要主播先安裝，不需要 Twitch 聊天室授權，不讀取麥克風，也不會代替你發聊天室訊息。影音樣本只送到配對的本機程式，不送往我們的伺服器或雲端 AI。仍需本機小程式，尚未上架擴充套件商店，也不是只裝外掛就能完成所有模型運算。
+
+**只能整理啟用後取得的內容。** 剛進台時若沒有先前紀錄，就無法回顧之前半小時。不能繞過登入／訂閱等存取限制；休眠、背景暫停、影音中斷或處理過慢都可能留下缺口。
+
+## 主播在 OBS 啟用
+
+1. 啟動本機程式，啟用 OBS WebSocket Server，將密碼填入私人 .env 的 OBS_PASSWORD。不要分享 .env。
+2. OBS 新增「自訂瀏覽器停駐視窗」，名稱 CatchUp Local，網址 **http://localhost:3030/obs-dock**。
+3. 在面板讀取來源、選擇遊戲來源、啟用畫面分析；結束時按暫停。
+
+此版本使用 OBS 內建瀏覽器面板，**不是原生 DLL 外掛**。OBS 入口目前只有畫面分析，尚未接即時 OBS 音訊；分頁擷取與完成的錄影匯入支援本機語音分析。本輪 OBS 實機連線未成功，仍需實機驗收，不能把舊版串接紀錄當作新版通過。
+
+localhost 回顧只在自己的電腦可讀。若主播要提供共享聊天室回顧或公開快照，仍須另外設定 Twitch 授權或手動匯出／發布；本版不會自動託管線上回顧。
+
+## 可核對與修正的回顧
+
+- 最近 5／10／20 分鐘回顧，明確顯示擷取／分析缺口。
+- 可展開的事件證據畫面，語音說法另行標示「說話者未確認」。
+- 修正、隱藏、還原觀察，已審查內容會影響後續輸出。
+- 手動遊戲區域及排除遮罩，沒有自動辨識實況主鏡頭或聊天室。
+- 本機完成錄影匯入，以及可選的音軌轉錄。
+
+本機畫面推論不接收逐字稿；短證據代號會對照回真正的來源 ID。但合法引用不代表內容正確：模型仍可能誤讀 HUD、角色或語音，抽樣也可能漏掉重要動作。
+
+## 測試與已知問題
+
+~~~sh
+node --test tests/*.test.mjs
+~~~
+
+測試需要 localhost 開埠權限，涵蓋流程、協定模擬、本機傳輸、排除金鑰、外掛配對、無效輸入、修正版本及錄影失敗處理。程式測試通過不等於遊戲判讀正確。
+
+2026/11/27 已記錄：
+
+| 項目 | 結果 |
+|---|---|
+| 獨立 Chromium 外掛 | 載入、配對、實際擷取自製畫面與分頁音訊、本機轉錄／摘要、停止與保留回顧 |
+| 三款授權遊戲各五分鐘 | 本機約 104／124／114 秒完成，沒有付費推論請求 |
+| 遊戲語義品質 | **未通過**：角色與計時誤判、推測未看到的過程、漏掉重要 HUD 變化 |
+| 本機模型中斷 | 摘要服務及既有結果保留，模型可重新載入 |
+| OBS／公開直播／兩小時連續使用 | 本輪 OBS 連線失敗；未完成新的公開開台或兩小時驗證 |
+
+初期曾發生 Vulkan device lost 與程序中止；CUDA 後端完成三款錄影測試，但不能據此保證長時間穩定。原始結果、素材及失敗紀錄保留在私人驗收資料，不會進公開原始碼。docs/global-ai-2026/ 的舊版付費模型紀錄僅供追溯，不代表本機模型成績。
+
+可查看[不含金鑰的本機查核紀錄](docs/LOCAL_VERIFICATION.json)：實際請求只連到 127.0.0.1，已載入原生 Qwen 模型，未提供 OpenAI 憑證。
+
+## 隱私與資料
+
+應用程式只監聽 127.0.0.1:3030，本機推論在 127.0.0.1:8090，另有自動產生的本機授權。不要將管理服務公開、穿透或轉送到網際網路。
+
+截圖、逐字稿與原始模型結果會留在自己的電腦以供核對。data/、review/、exports/、local-runtime/ 與 .env 均排除於 Git／原始碼打包。清除場次資料前先停止程式；對外分享匯出快照前，請先確認其中畫面和摘要的公開範圍。
+
+## 專案歷史與分工
+
+持續使用原本的 [CatchUp GitHub](https://github.com/snivy1827/catchup-twitch-recap)。v0.1 曾提交 [Codex x TwitchCon](https://devpost.com/software/catchup-visual-recaps-for-twitch)；[歷史 README](https://github.com/snivy1827/catchup-twitch-recap/blob/a7db444/README.zh-TW.md) 與舊影片不包含新版外掛或本機模型。發布此原始碼不等於已提交新的比賽。
+
+專案主責 **張育瑄（Yu-Hsuan Chang）**負責需求、範圍、使用門檻與費用取捨及審查方向；**Codex**協助程式、測試、除錯與文件。不宣稱已完成人類功能驗收、觀眾採用或留存提升。
+
+CatchUp Local 為暫用名稱，與 CatchUp.help、Twitch、OBS 及模型發布者無隸屬關係。專案程式及原創測試圖採 **MIT**；Qwen 採 Apache-2.0，其他元件保留原授權。第三方直播、遊戲與音樂另須有適當使用權。

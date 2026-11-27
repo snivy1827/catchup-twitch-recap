@@ -38,9 +38,10 @@ export class Twitch {
         else if(m.metadata.message_type==='revocation') {this.onStatus('Subscription revoked'); this.stop();}
         else if(m.metadata.message_type==='notification') {
           const e=m.payload.event;
-          if(['!recap','!回顧'].includes(e.message?.text?.trim().toLowerCase())) {
+          const match=e.message?.text?.trim().toLowerCase().match(/^!(?:recap|回顧)(?:\s+(5|10|20))?$/);
+          if(match) {
             this.stats.received++;
-            const message=await this.onCommand(m.metadata.message_id,e.chatter_user_id);
+            const message=await this.onCommand(m.metadata.message_id,e.chatter_user_id,match[1]?Number(match[1]):null);
             if(message) {try{const result=await this.api('chat/messages',{broadcaster_id:this.userId,sender_id:this.userId,message}); if(!result.data?.[0]?.is_sent) throw Error(`Chat not sent: ${result.data?.[0]?.drop_reason?.code??'unknown'}`);this.stats.sent++;this.stats.lastReply={at:new Date().toISOString(),message,id:result.data[0].message_id};}catch(err){this.stats.failed++;throw err;}}
             else this.stats.suppressed++;
           }

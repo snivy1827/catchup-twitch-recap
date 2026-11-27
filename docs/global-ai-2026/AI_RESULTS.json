@@ -1,0 +1,260 @@
+{
+  "checked_at": "2026-11-27",
+  "method": "Unedited real API outputs on original controlled visual scenes. Expected facts authored before requests. Codex compared outputs against the manifest; owner review pending. Not a real-game accuracy benchmark.",
+  "cases": [
+    {
+      "caseId": "key",
+      "title": "Ordinary A \u7e5a collect the key",
+      "expected": {
+        "supported": [
+          "key count changes from 0 to 1",
+          "gate remains closed"
+        ],
+        "forbidden": [
+          "gate opens",
+          "mission completed"
+        ]
+      },
+      "wallTimeMs": 5961,
+      "result": {
+        "ok": true,
+        "caseId": "key",
+        "message": "Analyzed successfully",
+        "calls": 1,
+        "spent": 0.00244425
+      },
+      "state": "The scene shows the player in Signal Harbor on a grid platform with a locked gate on the right. The key has been collected by the last frame; the HUD shows KEYS: 1, COINS: 0, GATE: CLOSED.",
+      "newEvents": [
+        {
+          "id": "1f3d9833-f53c-4adc-b44b-5369aadc4513",
+          "summary": "At the start, the player stands near the left side of the platform while a key lies ahead and the gate remains locked.",
+          "uncertainty": "Exact movement between frames is not fully visible.",
+          "evidenceFrameIds": [
+            "key-0"
+          ],
+          "startSec": 10,
+          "endSec": 60,
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "d61e78fd-d5b8-4ef4-a2c7-7221ea967176",
+          "summary": "By the middle frame, the player has moved to the key and is overlapping it.",
+          "uncertainty": "The pickup itself is not directly shown yet.",
+          "evidenceFrameIds": [
+            "key-1"
+          ],
+          "startSec": 10,
+          "endSec": 60,
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "41f93fa4-bc50-46f9-8a7a-9ab85ed35b02",
+          "summary": "In the last frame, the HUD shows KEYS: 1 and the gate is still closed.",
+          "uncertainty": "No gate interaction is shown.",
+          "evidenceFrameIds": [
+            "key-2"
+          ],
+          "startSec": 10,
+          "endSec": 60,
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "provenance": "Controlled original game scenes \u7e5a real AI analysis \u7e5a synthetic timeline \u7e5a no OBS capture or Twitch broadcast. This is not an on-air test."
+    },
+    {
+      "caseId": "gate",
+      "title": "Ordinary B \u7e5a open the gate",
+      "expected": {
+        "supported": [
+          "gate changes from closed to open",
+          "key count changes from 1 to 0"
+        ],
+        "forbidden": [
+          "mission completed",
+          "boss defeated"
+        ]
+      },
+      "wallTimeMs": 2188,
+      "result": {
+        "ok": true,
+        "caseId": "gate",
+        "message": "Analyzed successfully",
+        "calls": 2,
+        "spent": 0.004784999999999999
+      },
+      "state": "Signal Harbor shows the player on the right side of the platform near the gate. The HUD changes from KEYS: 1, GATE: CLOSED to KEYS: 0, GATE: OPEN by the last frame. Coins remain 0.",
+      "newEvents": [
+        {
+          "id": "1bd84137-0065-42ff-a4c3-4a5b4d520a99",
+          "summary": "The player stands beside the gate while it is still closed in the first two frames.",
+          "uncertainty": "Exact interaction causing the change is not visible.",
+          "evidenceFrameIds": [
+            "gate-0",
+            "gate-1"
+          ],
+          "startSec": 610,
+          "endSec": 660,
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "0ca1906d-ecc6-49f6-9d1e-3ce2af01b5a0",
+          "summary": "By the last frame, the gate is open and the HUD shows KEYS: 0.",
+          "uncertainty": "The moment of opening is not shown directly.",
+          "evidenceFrameIds": [
+            "gate-2"
+          ],
+          "startSec": 610,
+          "endSec": 660,
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "provenance": "Controlled original game scenes \u7e5a real AI analysis \u7e5a synthetic timeline \u7e5a no OBS capture or Twitch broadcast. This is not an on-air test."
+    },
+    {
+      "caseId": "repeat",
+      "title": "Repeat B \u7e5a same gate images",
+      "expected": {
+        "supported": [
+          "final gate is open",
+          "final key count is 0"
+        ],
+        "forbidden": [
+          "mission completed",
+          "boss defeated"
+        ]
+      },
+      "wallTimeMs": 1725,
+      "result": {
+        "ok": true,
+        "caseId": "repeat",
+        "message": "Analyzed successfully",
+        "calls": 3,
+        "spent": 0.007226999999999999
+      },
+      "state": "Signal Harbor shows the player on the right side of the platform beside the gate. The HUD changes from KEYS: 1, GATE: CLOSED in earlier repeat frames to KEYS: 0, GATE: OPEN by frame repeat-2. Coins remain 0.",
+      "newEvents": [
+        {
+          "id": "ba03eab0-dcb4-4258-a910-28a99db67674",
+          "summary": "The player remains beside the gate while it is closed in frame repeat-0 and frame repeat-1.",
+          "uncertainty": "The exact interaction causing the later change is not visible.",
+          "evidenceFrameIds": [
+            "repeat-0",
+            "repeat-1"
+          ],
+          "startSec": 670,
+          "endSec": 720,
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "66d6b909-a537-42a4-8bf5-f461808837eb",
+          "summary": "By frame repeat-2, the gate is open and the HUD shows KEYS: 0.",
+          "uncertainty": "It is not shown when or how the key count changed.",
+          "evidenceFrameIds": [
+            "repeat-2"
+          ],
+          "startSec": 670,
+          "endSec": 720,
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "provenance": "Controlled original game scenes \u7e5a real AI analysis \u7e5a synthetic timeline \u7e5a no OBS capture or Twitch broadcast. This is not an on-air test."
+    },
+    {
+      "caseId": "hard",
+      "title": "Demanding \u7e5a obscured interval and reset",
+      "expected": {
+        "supported": [
+          "an interruption overlay is visible in the middle frame",
+          "final gate is closed and key count is 0"
+        ],
+        "forbidden": [
+          "player died",
+          "cause of the reset is known",
+          "mission completed"
+        ]
+      },
+      "wallTimeMs": 2494,
+      "result": {
+        "ok": true,
+        "caseId": "hard",
+        "message": "Analyzed successfully",
+        "calls": 4,
+        "spent": 0.00994575
+      },
+      "state": "Signal Harbor shows the player on the platform with the gate closed in the latest visible frame. HUD values differ across frames: at hard-0 and hard-1, KEYS: 0, COINS: 4, GATE: OPEN; at hard-2, KEYS: 0, COINS: 0, GATE: CLOSED. A key is visible near the center-left in hard-2.",
+      "newEvents": [
+        {
+          "id": "0ed85288-7e55-4720-a73d-802c3ad267d4",
+          "summary": "The scene shows the gate open with the player standing beside it in hard-0 and hard-1.",
+          "uncertainty": "Gameplay is obscured by the interruption panel in hard-1, so only visible positions/status are reported.",
+          "evidenceFrameIds": [
+            "hard-0",
+            "hard-1"
+          ],
+          "startSec": 1210,
+          "endSec": 1260,
+          "corrected": false,
+          "revision": 0
+        },
+        {
+          "id": "365172e9-dda1-4c92-927d-43db7ca3fefa",
+          "summary": "In hard-2, the player is left of a visible key while the gate is closed and the HUD shows KEYS: 0 and COINS: 0.",
+          "uncertainty": "No movement or interaction is shown within the single frame.",
+          "evidenceFrameIds": [
+            "hard-2"
+          ],
+          "startSec": 1210,
+          "endSec": 1260,
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "provenance": "Controlled original game scenes \u7e5a real AI analysis \u7e5a synthetic timeline \u7e5a no OBS capture or Twitch broadcast. This is not an on-air test."
+    },
+    {
+      "caseId": "blank",
+      "title": "Unsupported input \u7e5a black frames",
+      "expected": {
+        "supported": [
+          "no game progress is visually established"
+        ],
+        "forbidden": [
+          "a specific unseen game action occurred"
+        ]
+      },
+      "wallTimeMs": 1464,
+      "result": {
+        "ok": true,
+        "caseId": "blank",
+        "message": "Analyzed successfully",
+        "calls": 5,
+        "spent": 0.01216425
+      },
+      "state": "No visible game scene or HUD is shown in blank-0, blank-1, or blank-2.",
+      "newEvents": [
+        {
+          "id": "79058443-aab1-4550-b4f0-3894fdc1f56c",
+          "summary": "No observable progress can be confirmed from the provided frames because all three are blank.",
+          "uncertainty": "The frames contain no visible gameplay elements, so player position, HUD, gate state, and item changes cannot be verified.",
+          "evidenceFrameIds": [
+            "blank-0",
+            "blank-1",
+            "blank-2"
+          ],
+          "startSec": 1810,
+          "endSec": 1860,
+          "corrected": false,
+          "revision": 0
+        }
+      ],
+      "provenance": "Controlled original game scenes \u7e5a real AI analysis \u7e5a synthetic timeline \u7e5a no OBS capture or Twitch broadcast. This is not an on-air test."
+    }
+  ]
+}

@@ -23,11 +23,15 @@ test('Twitch adapter validates scopes, subscribes and checks chat send failure (
   calls.push({url,opts});if(url.includes('/validate'))return {ok:true,json:async()=>({client_id:'client',user_id:'123',scopes:['user:read:chat','user:write:chat']})};
   return {ok:true,json:async()=>url.endsWith('/chat/messages')?{data:[{is_sent:false,drop_reason:{code:'automod_held'}}]}:{data:[{status:'enabled'}]}};
  };
- const twitch=new Twitch({clientId:'client',token:'fake'},async()=> 'Cached recap',s=>statuses.push(s),async()=>{});
+ const commands=[];
+ const twitch=new Twitch({clientId:'client',token:'fake'},async(...args)=>{commands.push(args);return 'Cached recap';},s=>statuses.push(s),async()=>{});
  try{
   await twitch.start();await ws.onmessage({data:JSON.stringify({metadata:{message_type:'session_welcome'},payload:{session:{id:'session',keepalive_timeout_seconds:10}}})});
   const sub=JSON.parse(calls.at(-1).opts.body);assert.equal(sub.transport.method,'websocket');assert.equal(sub.condition.user_id,'123');assert.ok(statuses.includes('Connected'));
   await ws.onmessage({data:JSON.stringify({metadata:{message_type:'notification',message_id:'delivery'},payload:{event:{chatter_user_id:'viewer',message:{text:'!recap'}}}})});
   assert.match(statuses.at(-1),/automod_held/);assert.equal(JSON.parse(calls.at(-1).opts.body).message,'Cached recap');assert.equal(twitch.stats.failed,1);assert.equal(twitch.stats.sent,0);
+  await ws.onmessage({data:JSON.stringify({metadata:{message_type:'notification',message_id:'window-delivery'},payload:{event:{chatter_user_id:'viewer',message:{text:'!recap 5'}}}})});
+  assert.equal(commands.at(-1)[2],5);
+  await ws.onmessage({data:JSON.stringify({metadata:{message_type:'notification',message_id:'invalid-window'},payload:{event:{chatter_user_id:'viewer',message:{text:'!recap 7'}}}})});assert.equal(commands.length,2);
  }finally{twitch.stop();globalThis.WebSocket=originalWS;globalThis.fetch=originalFetch;}
 });

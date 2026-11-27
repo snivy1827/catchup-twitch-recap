@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-27T10:38:00.317Z",
+  "appProvider": "local",
+  "sessionStatus": "paused",
+  "modelReady": true,
+  "speechReady": true,
+  "visionModel": "Qwen3-VL-4B-Instruct",
+  "actualInferenceStatus": "completed",
+  "destinations": [
+    "http://127.0.0.1:8090/v1/chat/completions"
+  ],
+  "nonLocalInferenceBlocked": true,
+  "openaiCredentialSupplied": false,
+  "paidProviderRequests": 0,
+  "source": "original controlled test image; no playback",
+  "legacyCloudAdapter": "available only by explicit manual configuration outside the free launcher",
+  "nativeModels": [
+    {
+      "id": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+      "parameters": 4022468096,
+      "trainingContextTokens": 262144
+    }
+  ],
+  "freeLauncherCredentialIsolationTest": "33 regression tests passed, including inherited/file OpenAI key exclusion",
+  "sourceVersion": "0.4.1",
+  "scope": "Current local setup and one real controlled-image request; not account-wide billing verification"
+}

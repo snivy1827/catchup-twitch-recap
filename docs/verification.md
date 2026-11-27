@@ -1,3 +1,5 @@
+> **Current source: v0.4.1 local-first.** 33 regression tests pass, including exclusion of inherited/file OpenAI keys. The free launcher uses local Qwen/Whisper with no paid fallback. See [current installation](LOCAL_OPEN_SOURCE.md) and [sanitized verification](LOCAL_VERIFICATION.json). Historical v0.1 records below do not establish current OBS, on-air or local-model accuracy.
+
 # Verification report — v0.1
 
 ## Latest status — 2026-11-02

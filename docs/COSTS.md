@@ -1,3 +1,5 @@
+> Current v0.2 access/cost FAQ, including the eight-request token calculation and operator-versus-viewer requirements: [ACCESS_AND_COSTS.md](global-ai-2026/ACCESS_AND_COSTS.md). Pricing rechecked November 27, 2026.
+
 # Cost controls and measurement
 
 Default model: gpt-5.4-mini. Official model page checked 2026-11-02 lists $0.75 input and $4.50 output per million tokens:

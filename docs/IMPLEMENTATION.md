@@ -1,3 +1,7 @@
+> **Historical architecture:** These notes describe the original implementation. For the current local-model extension and OBS dock, start with [README](../README.md) and [local installation](LOCAL_OPEN_SOURCE.md).
+
+> **2026-11-27 · v0.2 LOCAL REVIEW BUILD** — The new Global AI Builder’s Challenge work is documented in [the review guide](global-ai-2026/REVIEW.md) and [event contribution record](global-ai-2026/CHANGES.md). This version has not been uploaded or submitted. Historical v0.1/TwitchCon status below does not establish v0.2 publication or current external-service health.
+
 # v0.1 implementation decisions
 
 The accepted SPEC.md is the product plan. This file records actual scope changes.
