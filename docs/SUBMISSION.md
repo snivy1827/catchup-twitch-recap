@@ -1,4 +1,6 @@
-# Devpost submission record — SUBMITTED
+# Historical submission record — Codex x TwitchCon, 2026-11-02
+
+> Historical record only. This is a different event and an earlier cloud-model prototype. For current CatchUp Local setup and the Global AI Builder’s Challenge draft, use [README](../README.md), [DEMO](DEMO.md) and [current submission fields](global-ai-2026/SUBMISSION_FIELDS.md). The current event remains unsubmitted.
 
 Updated 2026-11-02 (Asia/Taipei). The owner performed the final submission. The signed-in Devpost page displayed **“Project submitted!”** and **“SUBMITTED TO Codex x TwitchCon Hackathon”**. Submission is not an award or a guarantee of eligibility/judging outcome.
 
@@ -7,7 +9,7 @@ Updated 2026-11-02 (Asia/Taipei). The owner performed the final submission. The 
 - Project: CatchUp — Visual Recaps for Twitch.
 - Devpost: https://devpost.com/software/catchup-visual-recaps-for-twitch
 - Public source: https://github.com/snivy1827/catchup-twitch-recap
-- Public English demo, approximately 2:45: https://www.youtube.com/watch?v=hYGgMk6Mikw
+- Historical English demo, approximately 2:45: removed by the owner on 2026-11-29. The [current demonstration](DEMO.md) shows a different, later version.
 - English project story, source setup/testing instructions, video captions and Codex development footage included.
 - Primary Codex session ID: `01a1982f-5c5c-76f2-877c-43edfe99fe17`.
 - Submitter type: Individual. The owner completed the final terms acceptance and submission.
@@ -20,7 +22,7 @@ This offline path establishes workflow behavior, not model accuracy. The video a
 
 ## Authorship and remaining limits
 
-The owner defined the problem, requirements, scope and acceptance criteria, operated account/OBS setup, gave feedback and confirmed submission. Codex helped implement, debug, test and document the prototype and prepare demo materials. See README and [portfolio](portfolio.zh-TW.html).
+The owner defined the problem, requirements, scope and acceptance criteria, operated account/OBS setup, gave feedback and confirmed submission. Codex helped implement, debug, test and document the prototype and prepare demo materials. See README and [historical portfolio](archive/2026-11-02/portfolio.zh-TW.html).
 
 Real tests used the broadcaster account in an offline channel. On-air, second-viewer-account, prolonged changing-game accuracy and recovery testing remain pending. The viewer page is local; static export is manual and public hosting is not configured. No audio analysis, measured retention improvement, user adoption or award is claimed. Approximately US$0.004137 for the final test session is calculated from tokens and configured prices, not invoice-reconciled and not an hourly estimate.
 

@@ -1,11 +1,11 @@
-> **Current source: v0.4.1 local-first.** 33 regression tests pass, including exclusion of inherited/file OpenAI keys. The free launcher uses local Qwen/Whisper with no paid fallback. See [current installation](LOCAL_OPEN_SOURCE.md) and [sanitized verification](LOCAL_VERIFICATION.json). Historical v0.1 records below do not establish current OBS, on-air or local-model accuracy.
+> **Historical v0.1 report.** It describes the 2026-11-02 Codex x TwitchCon prototype, not the current submission. For v0.9.0, use [current installation](../README.md), [current demo](DEMO.md) and [current verification](LOCAL_VERIFICATION.json). The previous 2:45 video was removed by the owner.
 
 # Verification report — v0.1
 
 ## Latest status — 2026-11-02
 
 - **Submitted:** Devpost showed “Project submitted!” and “SUBMITTED TO Codex x TwitchCon Hackathon”; user performed the final submission. See [submission record](SUBMISSION.md).
-- Public [source](https://github.com/snivy1827/catchup-twitch-recap) and [English-captioned demo (~2:45)](https://www.youtube.com/watch?v=hYGgMk6Mikw) are available.
+- The source remains at the [original repository](https://github.com/snivy1827/catchup-twitch-recap). The historical 2:45 video has been removed; see the [current demonstration](DEMO.md) for a later version.
 - Nine automated tests passed again after this documentation/portfolio update (2026-11-02), without real paid API calls; the delivery version had also passed from an anonymously downloaded source copy. Real OBS → OpenAI → Twitch command/reply and cooldown passed in an offline channel using the broadcaster account.
 - Local analysis is paused with no in-flight request at the last operational check: one request in that session, calculated US$0.004137, zero reserved budget. This is a dated local observation, not ongoing monitoring or invoice reconciliation.
 - Free review: fresh download, Node.js 24+, `node src/server.mjs`; no `.env` or credentials needed. Run `node --test tests/*.test.mjs` for tests. Offline fixtures are scripted and do not establish AI accuracy. Live review needs the operator's own credentials and may incur their API costs.
