@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T07:54:12.027814+00:00",
+  "at": "2026-11-28T15:54:12.027814+08:00",
   "sourceVersion": "0.9.0",
   "provider": "local",
   "paidProviderRequests": 0,
@@ -213,19 +213,26 @@
     "narrationOrTTS": false,
     "waitsEdited": true,
     "link": "Not hosted by source distribution",
-    "seconds": 188.04,
+    "seconds": 215.04,
     "audioTracks": 1,
     "audioChannels": 2,
     "chapterStartSeconds": {
       "viewer": 6,
-      "broadcaster": 66
+      "broadcaster": 79
     },
-    "sourceVersion": "0.8.1",
-    "showsNewLibraryAndStateUI": false
+    "sourceVersion": "0.9.0",
+    "showsNewLibraryAndStateUI": true,
+    "inferenceFootageVersions": [
+      "0.8.0",
+      "0.8.1"
+    ],
+    "newControlFootageVersion": "0.9.0",
+    "controlledUIPortionsLabeled": true,
+    "developmentDisclosureShown": true
   },
   "publication": {
     "newRepository": false,
-    "pushed": false,
+    "pushed": true,
     "videoUploaded": false,
     "officialSubmission": false,
     "ownerAcceptance": false,
@@ -258,5 +265,32 @@
       "blockedWhileRunningOrBusy": true,
       "uploadedMediaAndSettingsPreserved": true
     }
+  },
+  "publicInstallation": {
+    "date": "2026-11-28",
+    "sourceCommit": "025e41487e94b75c65dbb00e1933f2fd5f7e706b",
+    "freshPublicClone": true,
+    "testsPassed": 67,
+    "testsFailed": 0,
+    "freshInstallerRun": true,
+    "assetsHashVerified": 10,
+    "visionAndCpuSpeechDownloadsFresh": true,
+    "optionalGPUDownloadCacheReusedAndRehashed": [
+      "cuda-runtime.zip",
+      "whisper-cuda.zip",
+      "ggml-large-v3-turbo-q5_0.bin"
+    ],
+    "freshRuntimeExtraction": true,
+    "sourceEnvAbsent": true,
+    "controlPageReady": true,
+    "localVisionCompleted": true,
+    "localOCRCompleted": true,
+    "localTurboGPUSpeechCompleted": true,
+    "originalUnmodifiedExtensionLoaded": true,
+    "nativeOBSFilterBuiltFromSourceAndInstalled": true,
+    "newNativeBinaryReloadInOBSChecked": false,
+    "paidAPIRequests": 0,
+    "paidAPICostUSD": 0,
+    "scope": "Installation smoke check on the documented RTX 4050 Windows machine, not recognition accuracy or minimum-hardware validation. Existing user session retained; separate test data and browser profile."
   }
 }

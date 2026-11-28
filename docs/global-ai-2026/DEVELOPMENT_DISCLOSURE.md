@@ -17,7 +17,7 @@ The free launcher excludes OpenAI credentials and has no paid API fallback. An e
 
 OpenAI Codex assisted architecture, code, tests, debugging, documentation and video assembly scripts. The human owner defined the use case, challenged running costs and broadcaster dependency, chose the open-source direction, requested broader game/audio tests and retained final publication/submission control. Do not claim the owner wrote every generated line.
 
-Automated tests and Codex inspection check generated work, but do not constitute independent human acceptance. The owner is asked to inspect specific outputs and a capture-lifecycle behavior, record what they find and choose keep/change/reject. Until that happens, the human functional review is pending and must not be described as completed.
+The owner tried the viewer workflow on a live channel and identified unclear start/stop feedback, game-name examples in the layout selector and a missing way to remove older local records. The decision was to change the interface and implementation: v0.9.0 adds explicit state/timing, generic layout labels and confirmed session cleanup. This is a concrete human check followed by changes. It does not establish independent verification of every model output or acceptance of the entire final release. Automated tests and Codex inspection do not substitute for that final acceptance.
 
 ## Media and publication
 
