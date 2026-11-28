@@ -1,6 +1,6 @@
 # Meaningful work during Global AI Builder’s Challenge
 
-Work dates: November 27–28, 2026, Asia/Taipei. Status: local v0.7 review build; not submitted. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
+Work dates: November 27–28, 2026, Asia/Taipei. Status: local v0.8 review build; not submitted. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
 
 ## Before the event
 
@@ -42,3 +42,7 @@ Replaced mixed-version English/Traditional Chinese READMEs with the current inst
 - Speech highlights now select exact transcript spans. A referenced transcript can still be wrong; no free-form rewrite into game actions or causes is allowed.
 - Compared small, SenseVoice and Large Turbo locally. Supported NVIDIA installs now choose Large-v3-Turbo Q5 GPU and reserve memory by partially offloading vision to CPU. Whole-clip speech detection skips speech-free input without trimming short utterances. CPU small remains available with different quality/performance.
 - Expanded private authorized recording and installed-OBS tests. Published metadata in LOCAL_VERIFICATION.json distinguishes tiny read-speech CER, same-set visual regression, installed-OBS replay acceptance and unverified on-air/two-hour conditions. Media and raw transcripts remain outside the source package.
+
+## v0.8 — Actual Twitch workflow and submission review
+
+Actual anonymous Twitch tests use genuine public playback without substituted media, native extension preview/start/stop controls and the real crop/mask UI. Fixed busy-flush audio loss, source-navigation cleanup and source-tab focus. Added a one-still preview that does not create an analysis session. Preserved failed test artifacts, including popup timing/localhost test-harness issues, separately from final successful runs. Added current OBS dock/source/review UI recordings, a captioned 2–4 minute owner-review film and copy-ready submission/disclosure fields. No new public release, film upload or submission is implied.

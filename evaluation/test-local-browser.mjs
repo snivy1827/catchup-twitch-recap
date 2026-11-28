@@ -10,7 +10,7 @@ if(!process.env.CATCHUP_PLAYWRIGHT_PATH)throw Error('Set CATCHUP_PLAYWRIGHT_PATH
 const require=createRequire(import.meta.url),{chromium}=require(process.env.CATCHUP_PLAYWRIGHT_PATH);
 const out=path.resolve(process.argv[2]||'review/global-ai-2026/local-open-source/browser-test');fs.mkdirSync(out,{recursive:true});
 const ext=path.resolve('extension');
-const context=await chromium.launchPersistentContext(path.join(out,'profile'),{channel:'chromium',headless:true,ignoreDefaultArgs:['--mute-audio'],args:[`--disable-extensions-except=${ext}`,`--load-extension=${ext}`,'--enable-unsafe-extension-debugging','--autoplay-policy=no-user-gesture-required','--mute-audio'],viewport:{width:1280,height:720},...(process.env.CATCHUP_RECORD_VIDEO==='1'?{recordVideo:{dir:path.join(out,'recordings'),size:{width:1280,height:720}}}:{})});
+const context=await chromium.launchPersistentContext(path.join(out,'profile'),{channel:'chromium',headless:true,ignoreDefaultArgs:['--mute-audio'],args:[`--disable-extensions-except=${ext}`,`--load-extension=${ext}`,'--enable-unsafe-extension-debugging','--autoplay-policy=no-user-gesture-required','--disable-audio-output'],viewport:{width:1280,height:720},...(process.env.CATCHUP_RECORD_VIDEO==='1'?{recordVideo:{dir:path.join(out,'recordings'),size:{width:1280,height:720}}}:{})});
 const report={at:new Date().toISOString(),syntheticInput:true,actualPublicTwitchStream:false,physicalAudioOutput:'disabled: Chromium --disable-audio-output forces AUDIO_FAKE; no real output stream',checks:[],errors:[]};
 try{
  let worker=context.serviceWorkers()[0];if(!worker)worker=await context.waitForEvent('serviceworker');const id=worker.url().split('/')[2];

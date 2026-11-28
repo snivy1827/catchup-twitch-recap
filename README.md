@@ -36,8 +36,10 @@ OCR packages stay in this project's local-runtime/ directory. Without OCR, scene
 1. Open chrome://extensions in Chrome, or edge://extensions in Edge.
 2. Enable Developer mode, choose **Load unpacked**, and select the repository's extension directory.
 3. On the local control page, copy the connection code and pair the extension. Pair again after restarting the helper.
-4. Open a Twitch channel and choose **Start recording this channel** in the extension. Enable tab-audio analysis if you want speech notes.
-5. Open **My recap** to read results; choose **Stop** when finished.
+4. Open a Twitch channel and choose **Preview tab / select game region**. This captures one still without speech analysis or model requests.
+5. In the settings page, select the game region, mask chat/facecam/alerts, save, and inspect the processed preview. Repeat when the window size or stream layout changes.
+6. Return to the original Twitch tab and choose **Start recording this channel**. Enable tab-audio analysis if you want speech notes.
+7. Open **My recap** to read results; choose **Stop** when finished. Reloading, leaving or closing the source tab also stops capture; start again after returning.
 
 Broadcaster installation is unnecessary. The extension captures the selected tab, does not use the microphone, and does not post to chat. It only summarizes content captured after activation; it cannot recover earlier stream content.
 

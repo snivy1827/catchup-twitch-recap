@@ -1,12 +1,12 @@
 {
-  "at": "2026-11-27T19:38:16.024Z",
-  "sourceVersion": "0.7.0",
+  "at": "2026-11-28T05:42:59.333Z",
+  "sourceVersion": "0.8.0",
   "provider": "local",
   "paidProviderRequests": 0,
   "openaiCredentialSupplied": false,
   "apiCostUSD": 0,
   "unitTests": {
-    "passed": 61,
+    "passed": 65,
     "failed": 0
   },
   "models": {
@@ -16,174 +16,210 @@
     "ocr": "RapidOCR/PPOCRv4",
     "visionGPULayers": 16
   },
-  "speechEvaluation": {
-    "dataset": "Google FLEURS cmn_hans_cn/test",
-    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
-    "selection": "First six published tar members, references saved before inference",
-    "cases": 6,
-    "seconds": 74.58,
-    "normalizedReferenceCharacters": 224,
-    "normalization": "NFKC, OpenCC t2s, lowercase, retain alphanumeric characters; micro-average Levenshtein CER",
-    "models": {
-      "whisper-small": {
-        "cer": 0.14285714285714285,
-        "edits": 32,
-        "wallSeconds": 35.3580339
+  "currentVerification": {
+    "actualTwitch": [
+      {
+        "channel": "https://www.twitch.tv/greentea",
+        "category": null,
+        "actualPublicTwitch": true,
+        "syntheticOrInterceptedMedia": false,
+        "anonymousViewer": true,
+        "broadcasterInstallationOrAuthentication": false,
+        "paidProvider": "none",
+        "apiCostUSD": 0,
+        "acceptedPackets": 3,
+        "audioPackets": 3,
+        "silentAudioPackets": 0,
+        "transcriptionAttempts": 3,
+        "completedVisualAnalyses": 2,
+        "analyzedUntil": 60.09019999998808,
+        "gaps": 0,
+        "clientDiscardedAudioSeconds": 0,
+        "clientReplacedFrames": 1,
+        "previewWithoutAI": true,
+        "regionAndMasksSavedThroughUI": true,
+        "nativePopupStartAndStop": true,
+        "stopPreservedRecap": true,
+        "stoppedBusy": false,
+        "transcriptQuotesVerified": true,
+        "mediaPublicationPermission": false
       },
-      "sensevoice-q8": {
-        "cer": 0.044642857142857144,
-        "edits": 10,
-        "wallSeconds": 6.581115199999994
-      },
-      "whisper-turbo-q5": {
-        "cer": 0.05357142857142857,
-        "edits": 12,
-        "wallSeconds": 135.2406649
-      },
-      "turbo-gpu-whole-clip-vad": {
-        "cer": 0.049107142857142856,
-        "edits": 11,
-        "wallSeconds": 11.085335
+      {
+        "channel": "https://www.twitch.tv/zrush",
+        "category": null,
+        "actualPublicTwitch": true,
+        "syntheticOrInterceptedMedia": false,
+        "anonymousViewer": true,
+        "broadcasterInstallationOrAuthentication": false,
+        "paidProvider": "none",
+        "apiCostUSD": 0,
+        "acceptedPackets": 2,
+        "audioPackets": 2,
+        "silentAudioPackets": 0,
+        "transcriptionAttempts": 2,
+        "completedVisualAnalyses": 2,
+        "analyzedUntil": 60.0985,
+        "gaps": 0,
+        "clientDiscardedAudioSeconds": 0,
+        "clientReplacedFrames": 1,
+        "previewWithoutAI": true,
+        "regionAndMasksSavedThroughUI": true,
+        "nativePopupStartAndStop": true,
+        "stopPreservedRecap": true,
+        "stoppedBusy": false,
+        "transcriptQuotesVerified": true,
+        "mediaPublicationPermission": false
       }
+    ],
+    "navigation": {
+      "realStartCreatedNewSession": true,
+      "leftSource": "about:blank",
+      "paused": true,
+      "offscreenDocumentClosed": true,
+      "scope": "Short actual live-channel lifecycle test, no submitted chat messages"
     },
-    "gameMixClips": 10,
-    "gameMixReferenceTranscripts": false,
-    "syntheticNegatives": [
-      "silence",
-      "440Hz tone",
-      "seeded pink noise"
-    ],
-    "scope": "Tiny read-speech comparison, not livestream accuracy; model selection and same-machine settings differ. Game-mix proper names/colloquial speech still contain errors."
+    "OBS": {
+      "actualInstalledOBS": true,
+      "version": "33.0.0",
+      "authorizedReplay": true,
+      "nativeAudioFilter": true,
+      "realDockStartPauseAndRegionControls": true,
+      "analyzedUntil": 100,
+      "transcriptionAttempts": 2,
+      "audioCoveredSeconds": 99.9833125,
+      "gaps": 0,
+      "apiCostUSD": 0,
+      "sourceMuted": true,
+      "monitoring": "OBS_MONITORING_TYPE_NONE",
+      "restoredOriginalScene": true,
+      "streamStarted": false,
+      "OBSRecordingStarted": false,
+      "reviewHideRestoreActualUI": true,
+      "scope": "One 150-second authorized replay, first 100 seconds analyzed. Browser recording of actual dock/region/review UI, not native CEF mouse-operation recording. Review-panel test continuation retained separately."
+    }
   },
-  "generalVisualEvaluation": {
-    "games": [
-      {
-        "name": "farming",
-        "scene": "menu",
-        "sceneMatches": true,
-        "frames": 3
+  "previousVersionQualityEvidence": {
+    "version": "0.7.0",
+    "speechEvaluation": {
+      "dataset": "Google FLEURS cmn_hans_cn/test",
+      "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "selection": "First six published tar members, references saved before inference",
+      "cases": 6,
+      "seconds": 74.58,
+      "normalizedReferenceCharacters": 224,
+      "normalization": "NFKC, OpenCC t2s, lowercase, retain alphanumeric characters; micro-average Levenshtein CER",
+      "models": {
+        "whisper-small": {
+          "cer": 0.14285714285714285,
+          "edits": 32,
+          "wallSeconds": 35.3580339
+        },
+        "sensevoice-q8": {
+          "cer": 0.044642857142857144,
+          "edits": 10,
+          "wallSeconds": 6.581115199999994
+        },
+        "whisper-turbo-q5": {
+          "cer": 0.05357142857142857,
+          "edits": 12,
+          "wallSeconds": 135.2406649
+        },
+        "turbo-gpu-whole-clip-vad": {
+          "cer": 0.049107142857142856,
+          "edits": 11,
+          "wallSeconds": 11.085335
+        }
       },
-      {
-        "name": "minesweeper",
-        "scene": "puzzle",
-        "sceneMatches": true,
-        "frames": 3
-      },
-      {
-        "name": "bomb",
-        "scene": "puzzle",
-        "sceneMatches": true,
-        "frames": 3
-      },
-      {
-        "name": "crpg",
-        "scene": "menu",
-        "sceneMatches": true,
-        "frames": 3
-      },
-      {
-        "name": "platformer",
-        "scene": "exploration",
-        "sceneMatches": true,
-        "frames": 3
-      },
-      {
-        "name": "shooter",
-        "scene": "exploration",
-        "sceneMatches": true,
-        "frames": 3
-      }
-    ],
-    "scope": "Six final scenes / eighteen sampled frames from authorized 90-second recordings. Author-inspected expectations fixed before inference; same cases informed tuning, so regression only. CRPG input is character creation, not narrative/combat proof. No all-game or all-genre claim.",
-    "knownFailures": [
-      "CRPG menu: visible 高光 was OCR-transcribed as 高亮 despite high confidence",
-      "Shooter: a partial nearby-pickup label was selected; inventory-over-field may be classified as exploration instead of menu"
-    ]
+      "gameMixClips": 10,
+      "gameMixReferenceTranscripts": false,
+      "syntheticNegatives": [
+        "silence",
+        "440Hz tone",
+        "seeded pink noise"
+      ],
+      "scope": "Tiny read-speech comparison, not livestream accuracy; model selection and same-machine settings differ. Game-mix proper names/colloquial speech still contain errors."
+    },
+    "generalVisualEvaluation": {
+      "games": [
+        {
+          "name": "farming",
+          "scene": "menu",
+          "sceneMatches": true,
+          "frames": 3
+        },
+        {
+          "name": "minesweeper",
+          "scene": "puzzle",
+          "sceneMatches": true,
+          "frames": 3
+        },
+        {
+          "name": "bomb",
+          "scene": "puzzle",
+          "sceneMatches": true,
+          "frames": 3
+        },
+        {
+          "name": "crpg",
+          "scene": "menu",
+          "sceneMatches": true,
+          "frames": 3
+        },
+        {
+          "name": "platformer",
+          "scene": "exploration",
+          "sceneMatches": true,
+          "frames": 3
+        },
+        {
+          "name": "shooter",
+          "scene": "exploration",
+          "sceneMatches": true,
+          "frames": 3
+        }
+      ],
+      "scope": "Six final scenes / eighteen sampled frames from authorized 90-second recordings. Author-inspected expectations fixed before inference; same cases informed tuning, so regression only. CRPG input is character creation, not narrative/combat proof. No all-game or all-genre claim.",
+      "knownFailures": [
+        "CRPG menu: visible 高光 was OCR-transcribed as 高亮 despite high confidence",
+        "Shooter: a partial nearby-pickup label was selected; inventory-over-field may be classified as exploration instead of menu"
+      ]
+    },
+    "scope": "Prior bounded quality tests, not all rerun in 0.8. Model/HUD logic unchanged; current work concentrates on extension input lifecycle and practical setup."
   },
-  "obs": {
-    "version": "33.0.0",
-    "nativeFilter": "catchup_audio_tap_v1",
-    "preMute": true,
-    "streamStarted": false,
-    "recordingStarted": false,
-    "audioPlayback": false,
-    "runs": [
-      {
-        "game": "farming",
-        "profile": "general",
-        "excerptSeconds": 90,
-        "analyzedUntil": 40,
-        "elapsedSeconds": 70,
-        "batches": 1,
-        "audioCoveredSeconds": 39.9543125,
-        "lostPackets": 0,
-        "gaps": 0,
-        "sourceMuted": true,
-        "monitoring": "off",
-        "filterRemovedOnPause": true,
-        "restoredOriginalScene": true,
-        "quotesMatchTranscripts": true
-      },
-      {
-        "game": "shooter",
-        "profile": "general",
-        "excerptSeconds": 90,
-        "analyzedUntil": 40,
-        "elapsedSeconds": 70,
-        "batches": 1,
-        "audioCoveredSeconds": 39.9593125,
-        "lostPackets": 0,
-        "gaps": 0,
-        "sourceMuted": true,
-        "monitoring": "off",
-        "filterRemovedOnPause": true,
-        "restoredOriginalScene": true,
-        "quotesMatchTranscripts": true
-      },
-      {
-        "game": "arceus",
-        "profile": "arceus",
-        "excerptSeconds": 150,
-        "analyzedUntil": 100,
-        "elapsedSeconds": 130,
-        "batches": 2,
-        "audioCoveredSeconds": 99.9483125,
-        "lostPackets": 0,
-        "gaps": 0,
-        "sourceMuted": true,
-        "monitoring": "off",
-        "filterRemovedOnPause": true,
-        "restoredOriginalScene": true,
-        "quotesMatchTranscripts": true
-      },
-      {
-        "game": "monster",
-        "profile": "monster",
-        "excerptSeconds": 150,
-        "analyzedUntil": 100,
-        "elapsedSeconds": 130,
-        "batches": 2,
-        "audioCoveredSeconds": 100.9455625,
-        "lostPackets": 0,
-        "gaps": 0,
-        "sourceMuted": true,
-        "monitoring": "off",
-        "filterRemovedOnPause": true,
-        "restoredOriginalScene": true,
-        "quotesMatchTranscripts": true
-      }
-    ]
-  },
-  "limits": [
-    "No independent game-mix word-error-rate reference",
-    "No two-hour test, live microphone, on-air Twitch or simultaneous gameplay/encoding load test",
-    "Manual crop/masks; game layouts, language, HUD text and scene labels can fail",
-    "General mode may show only a scene estimate with no new event; it does not infer arbitrary quest rules or progress",
-    "Public film/media scope and functional acceptance remain pending owner review"
+  "fixes": [
+    "Keep bounded pending audio/images while one request is in flight instead of dropping a complete busy flush",
+    "Stop when the captured source tab reloads, changes URL or closes",
+    "Resolve the intended tab in the genuine popup so settings-page focus does not select a different source",
+    "One still preview plus actual manual region/mask UI without model requests"
   ],
+  "limits": [
+    "Short tests only; no two-hour live/gameplay/encoding-load validation",
+    "No independent human word-error-rate reference for actual Twitch mixed audio",
+    "Scene labels, names and small OCR text still contain errors",
+    "Input regions are manually set and shared across OBS, extension and recording routes",
+    "Stop discards in-flight work; accepted packet count is not the count of fully summarized intervals",
+    "Actual Twitch film inputs/transcripts remain private; authorized replay public-display scope still needs owner confirmation",
+    "Automated UI review does not substitute for the human acceptance rubric item"
+  ],
+  "demo": {
+    "plannedSeconds": 172,
+    "actualSeconds": 171.88,
+    "frameCount": 4297,
+    "visualQAChecked": true,
+    "resolution": "1280x720",
+    "audioTracks": 0,
+    "EnglishAndTraditionalChinese": true,
+    "realTwitchFootageOrTranscriptsIncluded": false,
+    "usesAuthorizedOBSReplay": true,
+    "sourceAndEditsDocumented": true,
+    "ownerReviewPending": true
+  },
   "publication": {
+    "newRepository": false,
     "pushed": false,
+    "videoUploaded": false,
     "officialSubmission": false,
-    "newRepository": false
+    "ownerAcceptance": false,
+    "teamAndContactFormsConfirmed": false
   }
 }

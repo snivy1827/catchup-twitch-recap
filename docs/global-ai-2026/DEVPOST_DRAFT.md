@@ -1,45 +1,70 @@
-# DRAFT — CatchUp Local: your stream catch-up, on your computer
+# Devpost fields — prepared draft, not submitted
 
-Owner review pending. Working name; not affiliated with CatchUp.help. v0.7 source is maintained in the existing CatchUp repository; it has not been submitted to this event. Exact source version, final video and verified results must be attached before submission.
+## Project name
 
-## Problem and users
+CatchUp Local
 
-A viewer who returns after a break needs the current game context. Requiring the broadcaster to install and operate a paid AI service limits who can use a recap. Our revised hypothesis is an open-source local companion: viewers activate it themselves; broadcasters can optionally use it through OBS. The owner is not a streamer. We do not claim interviews, willingness to pay, audience retention improvements or broad adoption.
+## Elevator pitch
 
-Generic livestream AI recaps are established. CatchUp.help publicly describes audio recaps, !recap commands and chapters; its archived May 2026 homepage predates our November prototype. We have not benchmarked that service and do not claim its features are absent. Our demonstrated contributions should be assessed as a concrete local implementation and reviewable evidence workflow, not invention of livestream summarization or the CatchUp name.
+Private game-stream catch-up notes on your computer: a viewer-installed Twitch extension and optional OBS dock, with local AI and inspectable picture and speech evidence.
 
-## What changed during this event
+## Inspiration
 
-The prior prototype already had OBS screenshots, a cloud vision connection, Twitch command replies, evidence cards, a budget guard, static export and MIT licensing.
+A viewer returning after a break needs context without searching through chat or replaying the entire interval. Requiring the broadcaster to operate a paid AI service also limits access. We explored a local, open-source companion that viewers can activate themselves and broadcasters can optionally use through OBS. This is a concrete use hypothesis; we have not measured audience retention or claimed interviews we did not conduct.
 
-During this event we added correction/hide/restore propagated through subsequent outputs, 5/10/20-minute windows, completed recording analysis with manual game regions/masks and optional speech, then a local-model transport and a viewer-installed Chromium MV3 extension. A broadcaster can use the local helper through an OBS custom browser dock. The optional OBS 33 audio tap is a native GPL plugin; the dock is a local browser interface. Neither is a store release. MIT licensing itself is not a new technical contribution.
+## What it does
 
-The owner challenged the broadcaster dependency, running costs and insufficient competitive differentiation, then explicitly approved local open-source models and viewer installation. Codex changed the access architecture in response. The owner has not yet accepted specific model outputs or the final build; this design feedback must not be presented as completed functional acceptance.
+The viewer pairs an unpacked Chromium extension with a loopback helper, previews a selected Twitch tab, manually selects the game region and masks overlays, then starts sampled picture and optional tab-audio analysis. The recap presents current scene estimates, supported HUD/text readings, separately attributed recorded-speech excerpts, reference images and collection gaps. Only content collected after activation is available. Existing observations can be filtered into 5/10/20-minute windows and reviewed, corrected or hidden.
 
-## AI and implementation
+Broadcasters can use a local OBS dock with explicitly selected image/audio sources. An optional native OBS filter taps pre-mute audio; muting OBS is not the stop control. Completed local recordings are another input. The extension currently accepts Twitch channel pages only; OBS-source analysis is independent of the destination platform, but cross-platform viewer capture is not implemented.
 
-Qwen3-VL-4B-Instruct Q4_K_M and a Q8 vision encoder run in llama.cpp. Whisper Large-v3-Turbo Q5 runs locally through whisper.cpp on supported NVIDIA installations, with small CPU retained for other configurations. Whole-clip speech detection skips no-speech input without trimming short utterances. The browser extension explicitly captures its current Twitch tab and sends bounded image/audio batches only to a paired loopback helper. It does not need the broadcaster to install anything, post to chat or give the viewer an AI API key. A local helper/model download and adequate hardware are still required.
+## How we built it
 
-Visual inference receives images and reviewed visual context, never speech transcripts. A separate text pass selects exact unverified transcript excerpts, so ASR errors cannot overwrite visual state through shared model input. Short constrained evidence aliases map back to stored frame/audio IDs; raw responses and mappings remain in the private audit. This validates reference identity, not factual accuracy.
+Node.js provides the loopback helper, bounded media processing, session state and evidence validation. A Chromium MV3 extension uses tabCapture and an offscreen document. Qwen3-VL 4B runs through llama.cpp; Whisper Large-v3-Turbo Q5 and Silero speech detection run through whisper.cpp on the tested NVIDIA configuration; RapidOCR reads candidate text. Models run locally with no paid API fallback.
 
-The broadcaster dock supports selected OBS images and opt-in selected-source audio through the native pre-mute filter. Viewer tab audio and completed recordings also support local speech. Only content captured after activation is available; no historical replay or arbitrary stream downloader is provided. All viewers do not automatically share a hosted recap. Existing Twitch integration and manual static export remain optional broadcaster features.
+The vision request receives cropped/masked images and reviewed visual context, not speech transcripts. A separate pass selects an exact existing transcript excerpt. Recorded speech therefore remains an attributed claim and cannot overwrite visual HUD facts. This does not make ASR or OCR correct; users can inspect and review the evidence.
 
-The free launcher forces local inference and has no paid fallback. AI processing has no API charge, but consumes user hardware, electricity and model-download bandwidth. It may affect gameplay or streaming performance. The legacy cloud adapter is available only by explicit configuration and is rejected by the spectator capture endpoint.
+The helper/extension use MIT. The optional native OBS audio filter uses GPL-2.0-or-later. Model/runtime licenses are documented separately. Windows, Node.js, FFmpeg and adequate local hardware are required; OCR also requires Python. This is not a zero-install hosted service or a store release.
 
-## Reliability and evidence
+## Supported comparison and tradeoff
 
-Automated tests cover paid-key exclusion, loopback-only inference, separate visual/speech inputs, paired extension access, malformed media, stale review edits, recording failures and existing recap behavior. Real browser tests load the unpacked extension and capture original synthetic test media in isolated Chromium; the test URL is intercepted and is not a public Twitch broadcast.
+Our concrete baseline is the earlier broadcaster-operated version of this same project, documented in the prior source and CHANGES.md. We have not performed a head-to-head competitor benchmark or claimed to invent stream summarization.
 
-Real authorized game recordings are tested privately, including farming, two puzzle games, character creation, platforming and shooting, alongside existing Arceus/Monster Hunter HUD profiles. General mode estimates scenes and selects literal OCR text; it does not infer every game rule or numeric meaning. Generic digit strings and common key/button labels are excluded. Outputs that informed tuning are regression evidence, not held-out accuracy.
+| Same viewer goal | Earlier prototype | Current viewer route |
+|---|---|---|
+| Access a recap for a channel | Broadcaster must run the OBS/cloud-model service and configure the optional Twitch command integration | Viewer runs their own local helper and extension; actual public-channel tests require no broadcaster participation or Twitch account login |
+| Pay for new model analysis | Explicitly configured paid cloud adapter | Local models with US$0 paid AI API spend in these tests |
+| Meet operating requirements | Broadcaster's integration and source access | Viewer's model downloads, suitable hardware and manual region setup; local compute is a real cost/tradeoff |
 
-A six-recording Mandarin FLEURS sample with published human references (74.58 seconds, 224 normalized characters) measured character error rates of 14.3% for small CPU and 4.9% for deployed Turbo GPU plus whole-clip speech gating. SenseVoice Q8 was also tested (4.5% on this sample); it was not adopted because qualitative game-mix outputs did not establish a consistent advantage. These tiny read-speech results do not measure livestream accuracy. Natural mixed-game clips still contain misheard names and colloquialisms. Synthetic silence/tone/noise inputs return no transcript; this is not a music-robustness guarantee.
+The supported benefit is removal of broadcaster participation and paid AI API dependency for this tested viewer workflow. It is not a measured audience-retention or time-saved claim. Returning to an inspectable list of collected observations is an alternative to manually locating moments in an available replay; we have not timed that comparison.
 
-See ../LOCAL_VERIFICATION.json for the latest installed-OBS runs, exact bounded durations, test count and limits. Do not substitute earlier paid-model results for local-model quality or claim on-air/two-hour stability. Owner functional acceptance and public-media review remain pending.
+## Challenges and decisions
 
-## Installation and limits
+Real Twitch testing exposed a busy-flush path that discarded queued input and a source-navigation path that kept capture active. We introduced a single in-flight request with bounded recent frames/PCM, explicit navigation cleanup, and source-tab selection tied to the actual popup. The new still-preview workflow makes manual game cropping available without starting model analysis.
 
-See [local installation](../LOCAL_OPEN_SOURCE.md), [licenses](../THIRD_PARTY.md) and [event contributions](CHANGES.md). The current setup script targets Windows x64; other platforms and consumer hardware remain unverified. Raw footage/transcripts, .env, local auth tokens, private review files and downloaded runtimes are excluded from source packaging.
+We compared free speech candidates and selected Turbo for this tested installation. On six Mandarin FLEURS read-speech samples (74.58 seconds, 224 normalized reference characters), CER was 14.3% for small CPU and 4.9% for deployed Turbo GPU plus whole-clip speech gating. SenseVoice Q8 scored 4.5% on that tiny read-speech sample but did not establish a consistent advantage in qualitative game-mix checks. These are not livestream accuracy rates or a controlled speed ranking.
 
-## Before submission
+Direct speech-segment trimming omitted short game utterances, so the submitted gate only skips wholly speech-free clips. General visual mode restricts output to scene estimates and selected OCR text instead of inventing actions, quest completion or numeric meanings. Tests still show misheard colloquialisms, small-text errors and ambiguous scenes.
 
-Attach the final test summary and a 2–4-minute actual-operation film, obtain owner review of the behavior and public media scope, publish the exact source version and final film only after approval, and complete participant/roster requirements. Earlier v0.2/v0.3 films do not show the extension or local models. No new public submission has been made.
+## What we checked
+
+Version 0.8 passed two genuine public Twitch workflows using native extension preview/start/stop and the actual crop/mask UI. Each completed two visual analyses with non-silent tab-audio transcription, publishing observations through approximately 60 seconds, with no reported gaps or buffered-audio discard in these short runs. A separate real-channel navigation check verified that leaving the source pauses the helper and closes capture. An authorized 150-second replay through installed OBS 33, the native audio filter and real dock controls produced two speech/vision batches through 100 seconds; the review UI hid and restored an observation. The source was muted, monitoring was off and the original OBS scene was restored. All analysis used local models, with US$0 paid AI API spend. The 65 automated checks test behavior and boundaries, not recognition accuracy. Exact scope and limitations are in LOCAL_VERIFICATION.json; raw public-channel footage and transcripts remain private.
+
+## What we learned and what is next
+
+Practical access and truthful evidence matter alongside model quality. Whole-clip speech handling, local compute sharing, manual region selection and explicit gaps made the tradeoffs visible. Next work should evaluate broader layouts/languages and game-mix transcripts, reduce setup effort and test sustained gameplay/encoding load. Arbitrary game understanding, speaker separation and two-hour on-air stability are not demonstrated capabilities.
+
+## Prior work and development disclosure
+
+This entry improves an existing prototype. See CHANGES.md for prior/event boundaries and DEVELOPMENT_DISCLOSURE.md for AI integrated into the product versus Codex-assisted development. The owner remains responsible for checking the final behavior and deciding what to publish. Do not prefill human acceptance as passed.
+
+## Links and participant fields to confirm
+
+- Existing repository: https://github.com/snivy1827/catchup-twitch-recap — publish the exact reviewed commit before submission.
+- Demo: owner-approved 2–4 minute public/embeddable link, pending.
+- Team roster and award/certificate display name: owner confirmation pending.
+- Each participant's private contact form: completion confirmation pending; sponsor opt-ins are optional.
+- Final GitHub/demo anonymous-access checks and formal Devpost submission: pending; no submission is authorized by this draft.
+
+
+Current version evidence: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json). AI/development disclosure: [DEVELOPMENT_DISCLOSURE.md](DEVELOPMENT_DISCLOSURE.md). Owner acceptance remains [pending](OWNER_REVIEW.md).

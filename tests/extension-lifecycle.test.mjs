@@ -1,0 +1,11 @@
+import{test}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';
+test('navigation stops only the captured tab, survives worker restart and clears stale capture state',async()=>{
+ const store={token:'a'.repeat(64)},events={},sent=[];let document=false,listener;
+ const chrome={storage:{session:{async get(keys){return Object.fromEntries((Array.isArray(keys)?keys:[keys]).map(k=>[k,store[k]]));},async set(v){Object.assign(store,v);},async remove(k){delete store[k];}}},tabs:{async get(id){return{id};},async query(){return[{id:7,url:'https://www.twitch.tv/example'}];},onUpdated:{addListener:f=>events.updated=f},onRemoved:{addListener:f=>events.removed=f},onReplaced:{addListener:f=>events.replaced=f}},tabCapture:{async getMediaStreamId(){return'stream';}},offscreen:{async hasDocument(){return document;},async createDocument(){document=true;},async closeDocument(){document=false;}},runtime:{id:'test-extension',getURL:p=>'chrome-extension://test-extension/'+p,onMessage:{addListener:f=>listener=f},async sendMessage(m){sent.push(m);return{ok:true};}}};
+ const code=fs.readFileSync(new URL('../extension/background.js',import.meta.url),'utf8'),load=()=>vm.runInNewContext(code,{chrome,URL,Date});load();
+ const message=(m,sender={})=>new Promise(resolve=>listener(m,sender,resolve));assert.equal((await message({type:'start',audio:true})).ok,true);assert.equal(store.captureTabId,7);assert.equal(document,true);
+ await events.updated(8,{status:'loading'});assert.equal(document,true);assert.equal((await message({type:'start'})).error,'已有擷取中的分頁，請先停止');
+ load();await events.updated(7,{url:'https://example.com/'});assert.equal(document,false);assert.equal(store.captureTabId,undefined);assert.equal(sent.filter(m=>m.type==='stop').length,1);assert.match(store.progress.message,/已停止/);
+ assert.equal((await message({type:'start'})).ok,true);await events.removed(7);assert.equal(document,false);assert.equal(store.captureTabId,undefined);
+ const intended={type:'start',sourceTabId:7,sourceURL:'https://www.twitch.tv/example'};assert.match((await message(intended,{url:'https://evil.example',id:'other'})).error,/Twitch/);assert.equal((await message(intended,{url:chrome.runtime.getURL('popup.html'),id:chrome.runtime.id})).ok,true);await events.removed(7);
+});

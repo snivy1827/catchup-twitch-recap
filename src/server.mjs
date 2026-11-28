@@ -47,9 +47,10 @@ let obsAudioConfig=audioSettings(fs.existsSync(obsAudioFile)?JSON.parse(fs.readF
 const obsAudio=new OBSRealtimeAudio(obs);let audioThrough=0,liveTransition=false,obsAudioPluginReady=false;
 let twitch;
 const error=e=>{s.errors.push({at:new Date().toISOString(),message:e.message});s.errors=s.errors.slice(-20);save();};
-let extensionLastSeen=0,extensionThrough=-1;
+let extensionLastSeen=0,extensionThrough=-1,browserPreview=null;
 const bridge=createExtensionBridge({provider,getStatus:()=>({provider,busy,status:s.status,sessionId:s.id,recap:recap(),message:connections.ai}),
  onHeartbeat:id=>{if(id===s.id&&s.mode==='browser')extensionLastSeen=Date.now();},
+ onPreview:async(channel,frame)=>{if(busy||captureBusy||mediaBusy||liveTransition||s.status==='running')throw Error('Pause before preparing a game-region preview');browserPreview={channel,frame,at:Date.now()};return {ok:true};},
  onStart:async channel=>{
   if(busy||captureBusy||mediaBusy||liveTransition||s.status==='running')throw Object.assign(Error('Pause the current session before starting a viewer capture'),{status:409});
   fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('browser');s.status='running';s.startedAt=Date.now();
@@ -173,7 +174,7 @@ const server=http.createServer(async(req,res)=>{
       }
       if(url.pathname==='/api/obs-preview'){
         if(captureBusy||mediaBusy||busy||s.status==='running')throw Error('Pause before inspecting the input');
-        captureBusy=true;try{return json(res,await obs.capture(source,0,captureResolution()));}finally{captureBusy=false;}
+        captureBusy=true;try{const frame=await obs.capture(source,0,captureResolution());return json(res,b.processed?await prepareFrame(frame,layout,captureResolution()):frame);}finally{captureBusy=false;}
       }
       if(url.pathname==='/api/media/start'){
         if(!media||media.id!==b.mediaId)throw Error('Select the current local video first');
@@ -245,9 +246,10 @@ const server=http.createServer(async(req,res)=>{
         return json(res,{provider,ready,gameProfile,ocrReady:fs.existsSync(path.join(root,'local-runtime','ocr-packages','rapidocr_onnxruntime')),speechReady:!!env.WHISPER_BIN&&!!env.WHISPER_MODEL&&fs.existsSync(env.WHISPER_BIN)&&fs.existsSync(env.WHISPER_MODEL),speechModel:analysisConfig().speechModel,speechGPU:analysisConfig().speechGPU,speechLanguage:analysisConfig().speechLanguage,vadReady:!!env.WHISPER_VAD_MODEL&&fs.existsSync(env.WHISPER_VAD_MODEL),model:analysisConfig().model,obs:connections.obs});
       }
     }
-    if(url.pathname==='/api/layout'||url.pathname.startsWith('/api/media/')){
+    if(url.pathname==='/api/layout'||url.pathname==='/api/browser-preview'||url.pathname.startsWith('/api/media/')){
       if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
-      if(url.pathname==='/api/layout')return json(res,layout);
+      if(url.pathname==='/api/browser-preview'){if(!browserPreview||Date.now()-browserPreview.at>600000)throw Error('Return to the Twitch tab and use the extension preview button first');return json(res,url.searchParams.get('processed')==='1'?await prepareFrame(browserPreview.frame,layout,captureResolution()):browserPreview.frame);}
+        if(url.pathname==='/api/layout')return json(res,layout);
       if(url.pathname==='/api/media/status')return json(res,{job:mediaJob,media:media?{id:media.id,duration:media.duration,width:media.width,height:media.height,audioTracks:media.audioTracks}:null});
       if(url.pathname==='/api/media/transcripts')return json(res,{audioEvidence:s.audioEvidence||[]});
       if(url.pathname==='/api/media/preview'){

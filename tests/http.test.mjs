@@ -14,6 +14,12 @@ test('offline HTTP workflow, CSRF boundary, cooldown, export and restart persist
  try{
    await start();const page=await fetch(base);assert.equal(page.status,200);assert.match(await page.text(),/CatchUp/);const cookie=page.headers.get('set-cookie').split(';')[0];
    const post=(url,b,origin=base)=>fetch(base+url,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie},body:JSON.stringify(b)});
+   assert.equal((await fetch(base+'/api/browser-preview')).status,403);
+   const access=await(await fetch(base+'/api/local/access',{headers:{Cookie:cookie}})).json(),beforePreview=await(await fetch(base+'/api/status')).json(),beforePreviewId=(await(await fetch(base+'/api/recap')).json()).sessionId;
+   const stillPreview={channelUrl:'https://www.twitch.tv/example',sessionId:'preview',frames:[{sec:0,image:'data:image/png;base64,AA=='}],endSec:0};
+   assert.equal((await fetch(base+'/api/extension/preview',{method:'POST',headers:{Authorization:'Bearer '+access.token,'Content-Type':'application/json'},body:JSON.stringify(stillPreview)})).status,200);
+   assert.equal((await(await fetch(base+'/api/browser-preview',{headers:{Cookie:cookie}})).json()).image,stillPreview.frames[0].image);
+   const afterPreview=await(await fetch(base+'/api/status')).json();assert.equal((await(await fetch(base+'/api/recap')).json()).sessionId,beforePreviewId);assert.equal(afterPreview.calls,beforePreview.calls);assert.equal(afterPreview.status,'paused');
    assert.equal((await fetch(base+'/recording')).status,200);
    assert.equal((await fetch(base+'/api/layout')).status,403);assert.equal((await fetch(base+'/api/media/transcripts')).status,403);
    assert.equal((await post('/api/layout',{crop:{x:0,y:0,w:.75,h:1},masks:[]})).status,200);
