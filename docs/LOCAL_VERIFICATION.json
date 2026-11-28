@@ -212,7 +212,7 @@
     "viewerOriginalRecordingSilent": true,
     "narrationOrTTS": false,
     "waitsEdited": true,
-    "link": "Not hosted by source distribution",
+    "link": "https://www.youtube.com/watch?v=m4gqB4mKZoM",
     "seconds": 215.04,
     "audioTracks": 1,
     "audioChannels": 2,
@@ -228,15 +228,22 @@
     ],
     "newControlFootageVersion": "0.9.0",
     "controlledUIPortionsLabeled": true,
-    "developmentDisclosureShown": true
+    "developmentDisclosureShown": true,
+    "visibility": "unlisted",
+    "anonymousPlaybackVerified": true,
+    "anonymousPlaybackObservedSeconds": 76,
+    "DevpostPreviewEmbedPlaybackVerified": true,
+    "DevpostPreviewPlaybackObservedSeconds": 74,
+    "verificationDateTaiwan": "2026-11-29"
   },
   "publication": {
     "newRepository": false,
     "pushed": true,
-    "videoUploaded": false,
+    "videoUploaded": true,
     "officialSubmission": false,
     "ownerAcceptance": false,
-    "teamAndContactFormsConfirmed": false
+    "teamAndContactFormsConfirmed": false,
+    "formalSubmissionStillWithheld": true
   },
   "revisionScope": "Recording state, generic layout labels, local session library and cleanup; recognition models and HUD logic unchanged. Prior actual Twitch/OBS results retain their original tested versions.",
   "currentUIVerification": {

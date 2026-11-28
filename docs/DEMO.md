@@ -1,5 +1,7 @@
 # CatchUp Local demonstration
 
+[Watch the v0.9.0 demonstration](https://www.youtube.com/watch?v=m4gqB4mKZoM) (English captions, unlisted). The link plays without signing in; playback was also checked inside the Devpost draft preview.
+
 The v0.9.0 submission film is **3 minutes 35 seconds (215.04 seconds)** and has two distinct workflows:
 
 1. **Viewer extension:** genuine Twitch tab capture, the native extension popup, manual game-region setup, local analysis, the private recap and stopping capture. The recorded Twitch workflow uses v0.8.0; its capture/model logic is unchanged in v0.8.1. That original browser recording is silent; unrelated audio is not substituted for it.

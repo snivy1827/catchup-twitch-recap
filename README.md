@@ -6,7 +6,7 @@ CatchUp Local turns sampled game pictures and optional speech into a time-based 
 
 **Open source. Local AI. No AI subscription or API key required.** Local computing resources are required; inference is not a hosted free service.
 
-[繁體中文](README.zh-TW.md) · [Advanced configuration and limits](docs/LOCAL_OPEN_SOURCE.md) · [Third-party licenses](docs/THIRD_PARTY.md)
+[Watch the v0.9.0 demo](https://www.youtube.com/watch?v=m4gqB4mKZoM) · [繁體中文](README.zh-TW.md) · [Advanced configuration and limits](docs/LOCAL_OPEN_SOURCE.md) · [Third-party licenses](docs/THIRD_PARTY.md)
 
 ## Why CatchUp Local
 

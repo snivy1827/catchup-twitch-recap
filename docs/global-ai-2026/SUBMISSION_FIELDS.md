@@ -60,8 +60,8 @@ This entry improves an existing prototype. See CHANGES.md for prior/event bounda
 
 ## Links and participant fields to confirm
 
-- Existing repository: https://github.com/snivy1827/catchup-twitch-recap — publish the exact reviewed commit before submission.
-- Demo: owner-approved 2–4 minute public/embeddable link, pending.
-- Team roster and award/certificate display name: owner confirmation pending.
-- Each participant's private contact form: completion confirmation pending; sponsor opt-ins are optional.
-- Final GitHub/demo anonymous-access checks and formal Devpost submission: pending; no submission is authorized by this draft.
+- Existing repository: https://github.com/snivy1827/catchup-twitch-recap — v0.9.0 is published; anonymous source ZIP download and an independent installation were verified.
+- Demo: https://www.youtube.com/watch?v=m4gqB4mKZoM — 3:35, unlisted; anonymous playback and playback in the Devpost draft preview verified.
+- Team: one participant, @pokemonsnivy1827; certificate details were supplied privately and are not stored in the repository.
+- Private participant contact form: draft saved, not submitted; sponsor opt-ins remain unselected.
+- Devpost: current source and demo references are saved, 4/5 steps complete. Formal submission and final terms acceptance remain withheld for owner review.
