@@ -48,7 +48,7 @@ Direct speech-segment trimming omitted short game utterances, so the submitted g
 
 ## What we checked
 
-The v0.8 capture engine passed two genuine public Twitch workflows using native extension preview/start/stop and the actual crop/mask UI. Each completed two visual analyses with non-silent tab-audio transcription, publishing observations through approximately 60 seconds, with no reported gaps or buffered-audio discard in these short runs. A separate real-channel navigation check verified that leaving the source pauses the helper and closes capture. A fresh v0.8.1 authorized 150-second replay through installed OBS 33, the native audio filter and real dock controls produced two speech/vision batches through 100 seconds; the review UI hid and restored an observation. The source was muted, monitoring was off and the original OBS scene was restored. All analysis used local models, with US$0 paid AI API spend. The 67 automated checks test behavior and boundaries, not recognition accuracy. Exact scope and limitations are in LOCAL_VERIFICATION.json; raw public-channel recordings and transcripts remain outside source distribution; the demonstration uses a short masked screen excerpt.
+The v0.8 capture engine passed two genuine public Twitch workflows using native extension preview/start/stop and the actual crop/mask UI. Each completed two visual analyses with non-silent tab-audio transcription, publishing observations through approximately 60 seconds, with no reported gaps or buffered-audio discard in these short runs. A separate real-channel navigation check verified that leaving the source pauses the helper and closes capture. A fresh v0.8.1 authorized 150-second replay through installed OBS 33, the native audio filter and real dock controls produced two speech/vision batches through 100 seconds; the review UI hid and restored an observation. The source was muted, monitoring was off and the original OBS scene was restored. All analysis used local models, with US$0 paid AI API spend. The 67 automated checks test behavior and boundaries, not recognition accuracy. Exact scope and limitations are in LOCAL_VERIFICATION.json; raw public-channel recordings and transcripts remain outside source distribution; the replacement demonstration uses only the authorized 宅。角落 replay, with a labelled v0.9.0 controlled extension capture and actual local model inference, plus genuine earlier v0.8.1 OBS operations.
 
 ## What we learned and what is next
 
@@ -61,7 +61,7 @@ This entry improves an existing prototype. See CHANGES.md for prior/event bounda
 ## Links and participant fields to confirm
 
 - Existing repository: https://github.com/snivy1827/catchup-twitch-recap — v0.9.0 is published; anonymous source ZIP download and an independent installation were verified.
-- Demo: https://www.youtube.com/watch?v=m4gqB4mKZoM — 3:35, unlisted; anonymous playback and playback in the Devpost draft preview verified.
+- Demo: https://www.youtube.com/watch?v=A1KnAwGcHm4 — 3:35, unlisted; anonymous playback and playback in the Devpost draft preview verified.
 - Team: one participant, @pokemonsnivy1827; certificate details were supplied privately and are not stored in the repository.
 - Private participant contact form: draft saved, not submitted; sponsor opt-ins remain unselected.
 - Devpost: current source and demo references are saved, 4/5 steps complete. Formal submission and final terms acceptance remain withheld for owner review.

@@ -6,7 +6,7 @@ CatchUp Local 在自己的電腦整理遊戲畫面與選用語音，產生附時
 
 **開源、本機 AI，不需 AI 訂閱或 API 金鑰。** 運算由自己的電腦負擔，並非代管的免費雲端服務。
 
-[觀看 v0.9.0 展示（英文字幕）](https://www.youtube.com/watch?v=m4gqB4mKZoM) · [English](README.md) · [進階設定與限制](docs/LOCAL_OPEN_SOURCE.md) · [授權說明](docs/THIRD_PARTY.md)
+[觀看 v0.9.0 展示（英文字幕）](https://www.youtube.com/watch?v=A1KnAwGcHm4) · [English](README.md) · [進階設定與限制](docs/LOCAL_OPEN_SOURCE.md) · [授權說明](docs/THIRD_PARTY.md)
 
 ## 主打特色
 

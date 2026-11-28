@@ -201,7 +201,7 @@
     "Scene labels, names and small OCR text still contain errors",
     "Input regions are manually set and shared across OBS, extension and recording routes",
     "Stop discards in-flight work; accepted packet count is not the count of fully summarized intervals",
-    "Raw live-channel recordings/transcripts remain outside source distribution. The submission edit includes a short masked viewer screen excerpt and authorized OBS replay picture/sound; media publication is separate from source preparation.",
+    "Raw public-channel recordings/transcripts remain outside source distribution and the replacement film. All third-party game footage in the film uses the owner-authorized 宅。角落 replay.",
     "Automated UI review does not substitute for the human acceptance rubric item"
   ],
   "demo": {
@@ -209,10 +209,9 @@
     "EnglishAndTraditionalChinese": true,
     "resolution": "1280x720",
     "originalAuthorizedReplayAudio": true,
-    "viewerOriginalRecordingSilent": true,
     "narrationOrTTS": false,
     "waitsEdited": true,
-    "link": "https://www.youtube.com/watch?v=m4gqB4mKZoM",
+    "link": "https://www.youtube.com/watch?v=A1KnAwGcHm4",
     "seconds": 215.04,
     "audioTracks": 1,
     "audioChannels": 2,
@@ -223,18 +222,37 @@
     "sourceVersion": "0.9.0",
     "showsNewLibraryAndStateUI": true,
     "inferenceFootageVersions": [
-      "0.8.0",
-      "0.8.1"
+      "0.9.0 controlled viewer replay",
+      "0.8.1 genuine earlier OBS replay"
     ],
     "newControlFootageVersion": "0.9.0",
     "controlledUIPortionsLabeled": true,
     "developmentDisclosureShown": true,
     "visibility": "unlisted",
     "anonymousPlaybackVerified": true,
-    "anonymousPlaybackObservedSeconds": 76,
+    "anonymousPlaybackObservedSeconds": 13,
     "DevpostPreviewEmbedPlaybackVerified": true,
-    "DevpostPreviewPlaybackObservedSeconds": 74,
-    "verificationDateTaiwan": "2026-11-29"
+    "DevpostPreviewPlaybackObservedSeconds": 43,
+    "verificationDateTaiwan": "2026-11-29",
+    "viewerChapterSilent": true,
+    "authorizedGameSource": {
+      "channel": "宅。角落 - 直播回放",
+      "url": "https://www.youtube.com/watch?v=ux57b6NbIc8",
+      "ownerConfirmedPermission": true
+    },
+    "otherChannelVisualsIncluded": false,
+    "viewerSource": "Labelled controlled replay, not a live Twitch page",
+    "viewerModelResponsesMocked": false,
+    "artifacts": [
+      {
+        "file": "CatchUp-Local-v0.9.0-authorized-en.mp4",
+        "sha256": "edecb1107b4c22ee662cb0759a5b09bc05bce3664b30ada9371b22002219b7f9"
+      },
+      {
+        "file": "CatchUp-Local-v0.9.0-authorized-zh-TW.mp4",
+        "sha256": "11558ca8bb2dca42f849737378d0d26ce20ba4e5dfc06c51110f038aafe4e8bc"
+      }
+    ]
   },
   "publication": {
     "newRepository": false,
@@ -299,5 +317,27 @@
     "paidAPIRequests": 0,
     "paidAPICostUSD": 0,
     "scope": "Installation smoke check on the documented RTX 4050 Windows machine, not recognition accuracy or minimum-hardware validation. Existing user session retained; separate test data and browser profile."
+  },
+  "authorizedViewerReplayVerification": {
+    "dateTaiwan": "2026-11-29",
+    "applicationVersion": "0.9.0",
+    "controlledReplay": true,
+    "realTwitchPage": false,
+    "actualExtensionTabCapture": true,
+    "actualLocalVisionAndSpeech": true,
+    "modelResponsesMocked": false,
+    "extensionChange": "Isolated local helper port and local control/recap links only",
+    "HUDProfile": "B / battle status",
+    "chatAndAvatarExcluded": true,
+    "analyzedUntil": 60.15940000003576,
+    "visualObservations": 2,
+    "speechObservations": 2,
+    "paidAPISpendUSD": 0,
+    "realUserDataTouched": false,
+    "limits": [
+      "A short replay test, not live Twitch playback or sustained gameplay/encoding load",
+      "General-mode menu check produced a partial OCR label; shown battle test uses matching existing HUD profile",
+      "Speech recognition remains fallible; mixed speakers are unverified"
+    ]
   }
 }
