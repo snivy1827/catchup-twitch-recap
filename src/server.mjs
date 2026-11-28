@@ -15,6 +15,7 @@ import {runTranscription} from './speech.mjs';
 import {localEndpoint} from './local.mjs';
 import {validateProfile} from './ocr.mjs';
 import {OBSRealtimeAudio,audioSettings,AUDIO_FILTER_KIND} from './obs-audio.mjs';
+import {listLibrary,deleteLibrarySessions} from './library.mjs';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dataDir=process.env.CATCHUP_DATA_DIR || path.join(root,'data');fs.mkdirSync(dataDir,{recursive:true});
 const stateFile=path.join(dataDir,'session.json');
@@ -39,6 +40,7 @@ let s=fs.existsSync(stateFile)?JSON.parse(fs.readFileSync(stateFile,'utf8')):fre
 s.status='paused';s.spent+=s.reserved;s.reserved=0;
 if(s.mode==='live'&&!Number.isFinite(s.pausedAt))s.pausedAt=Date.now();
 const save=()=>{fs.writeFileSync(stateFile+'.tmp',JSON.stringify(s));fs.renameSync(stateFile+'.tmp',stateFile);};save();
+const archiveCurrent=()=>{if(s.startedAt||s.events.length||s.frames.length||s.calls)fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));};
 const cookie=randomBytes(32).toString('hex');let gate=new Gate(),simGate=new Gate(),batch=[],busy=false,captureBusy=false,lastCapture=0,oauthState=null;
 let connections={obs:'Not connected',ai:'Not tested',twitch:'Not connected'};
 const obs=new OBS(env.OBS_URL||'ws://127.0.0.1:4455',env.OBS_PASSWORD||'');let source=env.OBS_SOURCE||'';
@@ -53,9 +55,9 @@ const bridge=createExtensionBridge({provider,getStatus:()=>({provider,busy,statu
  onPreview:async(channel,frame)=>{if(busy||captureBusy||mediaBusy||liveTransition||s.status==='running')throw Error('Pause before preparing a game-region preview');browserPreview={channel,frame,at:Date.now()};return {ok:true};},
  onStart:async channel=>{
   if(busy||captureBusy||mediaBusy||liveTransition||s.status==='running')throw Object.assign(Error('Pause the current session before starting a viewer capture'),{status:409});
-  fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('browser');s.status='running';s.startedAt=Date.now();
+  archiveCurrent();s=fresh('browser');s.status='running';s.startedAt=Date.now();s.channelURL=channel;
   s.provenance='Private viewer capture of '+channel+' · local sampled images and optional tab audio · speaker unverified · no Twitch chat messages or cloud AI.';
-  extensionLastSeen=Date.now();extensionThrough=-1;save();return {ok:true,sessionId:s.id};
+  extensionLastSeen=Date.now();extensionThrough=-1;save();return {ok:true,sessionId:s.id,startedAt:s.startedAt};
  },
  onPacket:async(packet,id)=>{
   if(s.id!==id||s.mode!=='browser'||s.status!=='running')throw Object.assign(Error('Viewer session changed or stopped'),{status:409});
@@ -158,6 +160,12 @@ const server=http.createServer(async(req,res)=>{
       }
       const b=await body(req);
       if(liveTransition)throw Error('Wait for the OBS speech connection to finish');
+      if(url.pathname==='/api/local/library/delete'){
+        if(s.status==='running'||busy||captureBusy||mediaBusy||liveTransition)throw Object.assign(Error('請先停止記錄，等待處理結束後再清除資料。'),{status:409});
+        const result=deleteLibrarySessions(dataDir,s,b);
+        if(result.clearedCurrent){s=fresh('browser');batch=[];gate=new Gate();simGate=new Gate();extensionThrough=-1;extensionLastSeen=0;browserPreview=null;mediaJob={status:'idle'};save();}
+        return json(res,{ok:true,...result,library:listLibrary(dataDir,s)});
+      }
       if(url.pathname==='/api/local/obs-audio'){
         if(s.status==='running'||busy||captureBusy||mediaBusy||liveTransition)throw Error('Pause and wait before changing OBS speech');
         const settings=audioSettings(b);
@@ -181,7 +189,7 @@ const server=http.createServer(async(req,res)=>{
         if(mediaBusy||busy||captureBusy||s.status==='running')throw Error('Pause and wait for the current task first');
         if(!aiReady())throw Error('Configure the selected AI provider first');
         const options=recordingOptions({...b,layout},media),activeMedia=media;
-        fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('recording');
+        archiveCurrent();s=fresh('recording');
         s.provenance='Local recording analysis · user-selected game region and exclusion masks · sampled visual evidence'+(options.audio?' + recorded speech (speaker unverified)':' · no audio analysis')+' · not a Twitch live test.';
         s.status='running';s.elapsed=options.start;s.startedAt=Date.now();batch=[];gate=new Gate();simGate=new Gate();save();
         mediaBusy=busy=true;mediaJob={status:'starting',startSec:options.start,endSec:options.end};
@@ -193,7 +201,7 @@ const server=http.createServer(async(req,res)=>{
       }
       if(url.pathname==='/api/action') {
         if(liveTransition)throw Error('Wait for the OBS speech connection to finish');
-        if(b.action==='new') {if(busy||captureBusy||mediaBusy)throw Error('Wait for the in-flight task');liveTransition=true;try{await obsAudio.stop();fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh(b.mode==='live'?'live':'offline');gate=new Gate();simGate=new Gate();batch=[];}finally{liveTransition=false;}}
+        if(b.action==='new') {if(busy||captureBusy||mediaBusy)throw Error('Wait for the in-flight task');liveTransition=true;try{await obsAudio.stop();archiveCurrent();s=fresh(b.mode==='live'?'live':'offline');gate=new Gate();simGate=new Gate();batch=[];}finally{liveTransition=false;}}
         else if(b.action==='start') {
           if(s.status==='running'||busy||captureBusy||mediaBusy)throw Error('Pause and wait before starting a session');
           if(!['offline','live'].includes(s.mode))throw Error('Use the recording/extension page, or create a new live/fixture session.');
@@ -213,7 +221,7 @@ const server=http.createServer(async(req,res)=>{
       if(reviewDir && url.pathname==='/api/review') {
         if(busy||captureBusy||mediaBusy||s.status==='running')throw Error('Pause and wait for any in-flight task first.');
         const c=reviewCases.find(c=>c.id===b.caseId);if(!c)throw Error('Unknown controlled case');
-        if(s.mode!=='controlled') {fs.writeFileSync(path.join(dataDir,`archive-${s.id}.json`),JSON.stringify(s));s=fresh('controlled');}
+        if(s.mode!=='controlled') {archiveCurrent();s=fresh('controlled');}
         if(c.endSec<=s.elapsed)throw Error('This case has already run. Create a new fixture session before repeating the evaluation.');
         const frames=c.frames.map(f=>({id:f.id,sec:f.sec,image:'data:image/png;base64,'+fs.readFileSync(path.join(reviewDir,f.file)).toString('base64')}));
         s.provenance='Controlled original game scenes · real AI analysis · synthetic timeline · no OBS capture or Twitch broadcast. This is not an on-air test.';
@@ -240,6 +248,7 @@ const server=http.createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/local/')){
       if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
       if(url.pathname==='/api/local/access')return json(res,{token:bridge.token,provider,port});
+      if(url.pathname==='/api/local/library')return json(res,listLibrary(dataDir,s));
       if(url.pathname==='/api/local/obs-audio')return json(res,{settings:obsAudioConfig,pluginReady:obsAudioPluginReady,...obsAudio.status()});
       if(url.pathname==='/api/local/health'){
         let ready=false;try{ready=(await fetch(localEndpoint(analysisConfig().localBase,'/health'),{headers:env.CATCHUP_LOCAL_TOKEN?{Authorization:'Bearer '+env.CATCHUP_LOCAL_TOKEN}:{},redirect:'error',signal:AbortSignal.timeout(2000)})).ok;}catch{}
@@ -283,7 +292,7 @@ const server=http.createServer(async(req,res)=>{
       if(!req.headers.cookie?.split('; ').includes(`catchup=${cookie}`))return json(res,{error:'Open the local control page first'},403);
       return json(res,{sessionId:s.id,events:s.events.slice(-50).map(e=>({...e,revision:e.revision||0})),editorialRevision:s.editorialRevision||0});
     }
-    if(url.pathname==='/api/status')return json(res,{provider,mode:s.mode,status:s.status,elapsed:s.elapsed,calls:s.calls,audioCalls:s.audioCalls||0,spent:s.spent,reserved:s.reserved,budget,busy,source,obsAudio:{enabled:obsAudioConfig.enabled,...obsAudio.status()},connections,captureStats:s.captureStats,chatStats:twitch?.stats??null,errors:s.errors,gaps:s.gaps.length});
+    if(url.pathname==='/api/status')return json(res,{provider,sessionId:s.id,startedAt:s.startedAt,channelURL:s.channelURL||s.provenance?.match(/Private viewer capture of (https:\/\/www\.twitch\.tv\/[a-zA-Z0-9_]+\/?) /)?.[1]||null,mode:s.mode,status:s.status,elapsed:s.elapsed,calls:s.calls,audioCalls:s.audioCalls||0,spent:s.spent,reserved:s.reserved,budget,busy,source,obsAudio:{enabled:obsAudioConfig.enabled,...obsAudio.status()},connections,captureStats:s.captureStats,chatStats:twitch?.stats??null,errors:s.errors,gaps:s.gaps.length});
     if(url.pathname==='/api/export')return json(res,recap(parseWindow(url.searchParams.get('minutes'))));
     const files={'/':'index.html','/recap':'recap.html','/app.js':'app.js','/style.css':'style.css','/recording':'recording.html','/recording.js':'recording.js'};
     Object.assign(files,{'/local':'local.html','/obs-dock':'local.html','/local.js':'local.js'});

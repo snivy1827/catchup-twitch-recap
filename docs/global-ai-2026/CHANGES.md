@@ -1,6 +1,6 @@
 # Meaningful work during Global AI Builder’s Challenge
 
-Work dates: November 27–28, 2026, Asia/Taipei. Current source: v0.8.1. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
+Work dates: November 27–28, 2026, Asia/Taipei. Current source: v0.9.0. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
 
 ## Before the event
 
@@ -50,3 +50,7 @@ Actual anonymous Twitch tests use genuine public playback without substituted me
 ## v0.8.1 — Product documentation and submission-format demonstration
 
 Reorganized English and Traditional Chinese READMEs around viewer independence, optional OBS integration, local AI, evidence inspection and installation. Replaced internal acceptance/submission-status copy in the product page with product-facing text. Recorded a fresh successful installed-OBS/dock workflow and native OBS preview for a two-chapter demonstration with original replay audio. Existing v0.8.0 actual Twitch evidence remains version-labelled; no new recognition-accuracy or long-duration claim is added. See ../DEMO.md for media provenance.
+
+## v0.9.0 — Recording clarity and local session management
+
+Added visible extension start/recording/stop state, timer, explicit active controls and toolbar badge; replaced game-name dropdown examples with fixed-layout descriptions; added local session listing and confirmed per-session/history cleanup with authentication, paused-state and stale-session guards. Current recap clearing creates a blank session; uploaded videos, settings and separately exported artifacts remain. Verified actual popup controls and background/minimized capture with original controlled media in a disposable headed Chromium, plus real browser cleanup UI on isolated data. 67 behavioral tests pass. This does not add new model-accuracy evidence or update the v0.8.1 film to show the new UI.

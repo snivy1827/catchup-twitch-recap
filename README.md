@@ -88,10 +88,18 @@ The build downloads and verifies an approximately 80 MB official compiler and 19
 
 Select an existing microphone source for broadcaster speech, or a media source containing commentary for a replay test. CatchUp does not automatically open a microphone. The filter taps **pre-mute audio**: an OBS-muted source may still be analyzed; pause CatchUp to stop receipt. The application preserves source volume and monitoring settings. Broadcasting and OBS recording are unnecessary.
 
+## Recording state and local records
+
+The extension shows recording state, channel, start time and elapsed time. While capturing, Start is disabled, Stop becomes prominent and the toolbar displays REC. Stopping restores the controls; starting again creates a new session.
+
+Under **My local database** on the control page, select old sessions to delete, delete all old sessions, or clear the current recap to a blank state. A confirmation names the scope, and cleanup is blocked during capture or analysis. Selected screenshots, transcripts, summaries and corresponding log rows are removed; models, settings, imported videos and separately exported files/backups remain.
+
+Tab capture can continue in the background or with the browser minimized, provided the source keeps playing, the browser/helper stay open and the computer remains awake. Reloading, closing or navigating the source stops capture. Resizing the window changes crop/mask positions: stop and preview again. Background/minimized capture was verified with a disposable Chromium and original controlled media, not every site or power-saving configuration.
+
 ## Improve your results
 
 - On **Recording / game region**, select the complete game picture and mask overlapping facecam, chat and alerts. Region selection is manual.
-- Use **General** when switching games; it needs no game-specific profile. Adjust the crop when the stream layout changes. For specific numeric fields, select a matching TFT, Pokémon Legends: Arceus or Monster Hunter HUD profile.
+- Use **General** when switching games; it needs no game-specific profile. Adjust the crop when the stream layout changes. For specific numeric fields, select layout A (round/resources), B (battle status) or C (objective/timers). These depend on fixed HUD positions and do not apply to every game in a genre.
 - General mode estimates scenes such as menus, exploration, combat, puzzles and management, and selects literal OCR text with screenshot evidence. Unlabelled numbers and unclear text are omitted. It does not infer numeric meanings, quest progress or victories, or understand every game's rules.
 - Inspect referenced screenshots. Speech highlights select exact transcript excerpts with interval references; they cannot freely invent actions or causes. Transcription can still be wrong. Mixed audio may contain game dialogue, teammates and the broadcaster; speaker identity is unverified and speech does not establish game events.
 - Use the review section on the full control page to correct or hide observations.
@@ -129,7 +137,7 @@ For verification scope and model versions, see [LOCAL_VERIFICATION.json](docs/LO
 
 ## Data and licensing
 
-Captures, transcripts and summaries stay in data/local/. They are not automatically published or uploaded to our servers. Keep .env, connection codes and session data private. Stop the helper before deleting data/local/ to clear records.
+Captures, transcripts and summaries stay in data/local/. They are not automatically published or uploaded to our servers. Keep .env, connection codes and session data private. Use the local database controls to manage records; stop capture and wait for analysis before clearing.
 
 npm start uses free local models with no paid API fallback. Downloads and Twitch playback need internet; inference does not require a cloud AI service.
 

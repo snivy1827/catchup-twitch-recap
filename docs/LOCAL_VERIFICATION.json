@@ -1,12 +1,12 @@
 {
-  "at": "2026-11-28T07:01:18.537689+00:00",
-  "sourceVersion": "0.8.1",
+  "at": "2026-11-28T07:54:12.027814+00:00",
+  "sourceVersion": "0.9.0",
   "provider": "local",
   "paidProviderRequests": 0,
   "openaiCredentialSupplied": false,
   "apiCostUSD": 0,
   "unitTests": {
-    "passed": 65,
+    "passed": 67,
     "failed": 0
   },
   "models": {
@@ -219,7 +219,9 @@
     "chapterStartSeconds": {
       "viewer": 6,
       "broadcaster": 66
-    }
+    },
+    "sourceVersion": "0.8.1",
+    "showsNewLibraryAndStateUI": false
   },
   "publication": {
     "newRepository": false,
@@ -229,5 +231,32 @@
     "ownerAcceptance": false,
     "teamAndContactFormsConfirmed": false
   },
-  "revisionScope": "0.8.1 changes README/product copy and demonstration packaging. The actual Twitch capture/model logic is unchanged from 0.8.0."
+  "revisionScope": "Recording state, generic layout labels, local session library and cleanup; recognition models and HUD logic unchanged. Prior actual Twitch/OBS results retain their original tested versions.",
+  "currentUIVerification": {
+    "nativeExtensionPopup": {
+      "recordingAndStoppedStates": true,
+      "startStopColorsExchange": true,
+      "startDisabledWhileRecording": true,
+      "toolbarRECBadge": true,
+      "startTimestampAndTimer": true
+    },
+    "backgroundCapture": {
+      "controlledMedia": true,
+      "actualPublicTwitch": false,
+      "headedChromiumActuallyMinimized": true,
+      "imageAndNonSilentAudioPacketsContinued": true,
+      "inferenceRequests": 0,
+      "scope": "Disposable production-extension copy differing only in transport port and manifest metadata. Original moving test video; not every website, browser or power-saving policy."
+    },
+    "localLibrary": {
+      "actualBrowserControls": true,
+      "isolatedTestDataOnly": true,
+      "selectedDeleteAndCancel": true,
+      "clearCurrentCreatesBlankSession": true,
+      "currentSessionPreservedWhenDeletingOld": true,
+      "cookieOriginAndStaleSessionChecks": true,
+      "blockedWhileRunningOrBusy": true,
+      "uploadedMediaAndSettingsPreserved": true
+    }
+  }
 }

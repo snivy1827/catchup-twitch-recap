@@ -1,1 +1,9 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>CatchUp Local</title><link rel="stylesheet" href="popup.css"></head><body><h1>CatchUp Local</h1><p>自己的電腦，自己的直播回顧。</p><button id="control">開啟本機程式控制頁</button><label for="token">貼上控制頁的連線碼</label><input id="token" type="password" autocomplete="off" spellcheck="false"><button id="pair">配對</button><button id="preview">1. 預覽分頁／框選遊戲區域</button><label class="check"><input id="audio" type="checkbox" checked> 同時分析分頁語音</label><div class="buttons"><button id="start">2. 開始記錄這個頻道</button><button id="stop">停止</button></div><button id="recap">查看我的回顧</button><p id="status" role="status">請先啟動本機程式並配對。</p><small>不需主播啟用、不傳聊天室、不使用雲端 AI。只能整理啟用後取得的內容；模型會使用你的電腦資源。關閉分頁會停止擷取。</small><script src="popup.js"></script></body></html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>CatchUp Local</title><link rel="stylesheet" href="popup.css"></head><body>
+<h1>CatchUp Local</h1><p>自己的電腦，自己的直播回顧。</p>
+<section class="capture-panel" aria-label="本次記錄狀態"><strong id="capture-state" role="status" aria-live="polite">尚未配對</strong><p id="capture-time"></p><small id="capture-channel"></small></section>
+<button id="control">開啟本機程式控制頁</button>
+<label for="token">1. 貼上控制頁的連線碼</label><input id="token" type="password" autocomplete="off" spellcheck="false"><button id="pair">配對</button>
+<button id="preview">2. 預覽分頁／框選遊戲區域</button><label class="check"><input id="audio" type="checkbox" checked> 同時分析分頁語音</label>
+<div class="buttons"><button id="start" aria-pressed="false">3. 開始記錄這個頻道</button><button id="stop" disabled>停止記錄</button></div>
+<button id="recap">查看我的回顧</button><p id="error" role="alert" hidden></p><p id="status" role="status">請先啟動本機程式並配對。</p>
+<small>不需主播啟用，不傳聊天室，不使用雲端 AI。切換分頁不會停止；重新載入、關閉或改變來源網址會停止。調整視窗尺寸後，請停止並重新預覽遊戲區域。</small><script src="popup.js"></script></body></html>
