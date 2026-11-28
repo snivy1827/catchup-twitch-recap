@@ -1,6 +1,6 @@
 # Meaningful work during Global AI Builder’s Challenge
 
-Work dates: November 27–28, 2026, Asia/Taipei. Status: local v0.8 review build; not submitted. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
+Work dates: November 27–28, 2026, Asia/Taipei. Current source: v0.8.1. Earlier version-specific entries below describe their historical scope. Current results: [LOCAL_VERIFICATION.json](../LOCAL_VERIFICATION.json).
 
 ## Before the event
 
@@ -46,3 +46,7 @@ Replaced mixed-version English/Traditional Chinese READMEs with the current inst
 ## v0.8 — Actual Twitch workflow and submission review
 
 Actual anonymous Twitch tests use genuine public playback without substituted media, native extension preview/start/stop controls and the real crop/mask UI. Fixed busy-flush audio loss, source-navigation cleanup and source-tab focus. Added a one-still preview that does not create an analysis session. Preserved failed test artifacts, including popup timing/localhost test-harness issues, separately from final successful runs. Added current OBS dock/source/review UI recordings, a captioned 2–4 minute owner-review film and copy-ready submission/disclosure fields. No new public release, film upload or submission is implied.
+
+## v0.8.1 — Product documentation and submission-format demonstration
+
+Reorganized English and Traditional Chinese READMEs around viewer independence, optional OBS integration, local AI, evidence inspection and installation. Replaced internal acceptance/submission-status copy in the product page with product-facing text. Recorded a fresh successful installed-OBS/dock workflow and native OBS preview for a two-chapter demonstration with original replay audio. Existing v0.8.0 actual Twitch evidence remains version-labelled; no new recognition-accuracy or long-duration claim is added. See ../DEMO.md for media provenance.

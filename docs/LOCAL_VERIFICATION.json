@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-28T05:42:59.333Z",
-  "sourceVersion": "0.8.0",
+  "at": "2026-11-28T07:01:18.537689+00:00",
+  "sourceVersion": "0.8.1",
   "provider": "local",
   "paidProviderRequests": 0,
   "openaiCredentialSupplied": false,
@@ -42,7 +42,8 @@
         "stopPreservedRecap": true,
         "stoppedBusy": false,
         "transcriptQuotesVerified": true,
-        "mediaPublicationPermission": false
+        "mediaPublicationPermission": false,
+        "testedVersion": "0.8.0"
       },
       {
         "channel": "https://www.twitch.tv/zrush",
@@ -68,7 +69,8 @@
         "stopPreservedRecap": true,
         "stoppedBusy": false,
         "transcriptQuotesVerified": true,
-        "mediaPublicationPermission": false
+        "mediaPublicationPermission": false,
+        "testedVersion": "0.8.0"
       }
     ],
     "navigation": {
@@ -86,7 +88,7 @@
       "realDockStartPauseAndRegionControls": true,
       "analyzedUntil": 100,
       "transcriptionAttempts": 2,
-      "audioCoveredSeconds": 99.9833125,
+      "audioCoveredSeconds": 99.91368750000001,
       "gaps": 0,
       "apiCostUSD": 0,
       "sourceMuted": true,
@@ -95,7 +97,8 @@
       "streamStarted": false,
       "OBSRecordingStarted": false,
       "reviewHideRestoreActualUI": true,
-      "scope": "One 150-second authorized replay, first 100 seconds analyzed. Browser recording of actual dock/region/review UI, not native CEF mouse-operation recording. Review-panel test continuation retained separately."
+      "scope": "New 150-second authorized OBS replay recorded with v0.8.1 dock/region/review pages; two speech/image batches analyzed through 100 seconds. Native OBS window capture separately recorded; not an on-air broadcast.",
+      "testedVersion": "0.8.1"
     }
   },
   "previousVersionQualityEvidence": {
@@ -198,21 +201,25 @@
     "Scene labels, names and small OCR text still contain errors",
     "Input regions are manually set and shared across OBS, extension and recording routes",
     "Stop discards in-flight work; accepted packet count is not the count of fully summarized intervals",
-    "Actual Twitch film inputs/transcripts remain private; authorized replay public-display scope still needs owner confirmation",
+    "Raw live-channel recordings/transcripts remain outside source distribution. The submission edit includes a short masked viewer screen excerpt and authorized OBS replay picture/sound; media publication is separate from source preparation.",
     "Automated UI review does not substitute for the human acceptance rubric item"
   ],
   "demo": {
-    "plannedSeconds": 172,
-    "actualSeconds": 171.88,
-    "frameCount": 4297,
-    "visualQAChecked": true,
-    "resolution": "1280x720",
-    "audioTracks": 0,
+    "format": "Separate viewer-extension and broadcaster-OBS chapters",
     "EnglishAndTraditionalChinese": true,
-    "realTwitchFootageOrTranscriptsIncluded": false,
-    "usesAuthorizedOBSReplay": true,
-    "sourceAndEditsDocumented": true,
-    "ownerReviewPending": true
+    "resolution": "1280x720",
+    "originalAuthorizedReplayAudio": true,
+    "viewerOriginalRecordingSilent": true,
+    "narrationOrTTS": false,
+    "waitsEdited": true,
+    "link": "Not hosted by source distribution",
+    "seconds": 188.04,
+    "audioTracks": 1,
+    "audioChannels": 2,
+    "chapterStartSeconds": {
+      "viewer": 6,
+      "broadcaster": 66
+    }
   },
   "publication": {
     "newRepository": false,
@@ -221,5 +228,6 @@
     "officialSubmission": false,
     "ownerAcceptance": false,
     "teamAndContactFormsConfirmed": false
-  }
+  },
+  "revisionScope": "0.8.1 changes README/product copy and demonstration packaging. The actual Twitch capture/model logic is unchanged from 0.8.0."
 }

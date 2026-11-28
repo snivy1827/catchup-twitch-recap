@@ -1,10 +1,36 @@
 # CatchUp Local
 
-Private, on-device catch-up notes for Twitch game streams, with sampled screenshots and optional speech summaries. Viewers can install a browser extension; broadcasters can use an OBS dock.
+**Step away from a game stream. Come back with context.**
 
-**Free and open source. No AI subscription or API key required.** Qwen, Whisper and RapidOCR run on your computer. This Windows prototype can misread content.
+CatchUp Local turns sampled game pictures and optional speech into a time-based recap on your own computer. **Viewers can activate it without waiting for the broadcaster to install anything.** Broadcasters can instead use its OBS dock with their own image and audio sources.
+
+**Open source. Local AI. No AI subscription or API key required.** Local computing resources are required; inference is not a hosted free service.
 
 [繁體中文](README.zh-TW.md) · [Advanced configuration and limits](docs/LOCAL_OPEN_SOURCE.md) · [Third-party licenses](docs/THIRD_PARTY.md)
+
+## Why CatchUp Local
+
+| Feature | What you get |
+|---|---|
+| Viewer-controlled capture | Pair the Chromium extension, select a Twitch channel, preview the game region, and start your own recap. No broadcaster installation or Twitch chat authorization. |
+| Optional OBS integration | Select an existing OBS picture source and opt into a specific audio source. Use the same recap core regardless of where you broadcast. |
+| Local picture and speech models | Qwen3-VL, Whisper and RapidOCR run on your computer. The free launcher has no paid API fallback. |
+| Inspectable observations | Open the screenshot behind a HUD reading or the interval behind a speech excerpt. Visual observations and recorded speech remain separate. |
+| Return after a break | Choose the last 5, 10 or 20 minutes of collected observations without another model request. Earlier, uncaptured content cannot be recovered. |
+| Review and control | Correct, hide or restore observations. Pause analysis explicitly; leaving the captured Twitch tab also stops capture. |
+
+This is a **Windows prototype**, with manually selected game regions. It is useful for collecting context, not a guarantee that every game, spoken name, quest or result is understood correctly. The viewer extension currently supports Twitch channel pages; OBS and local-recording inputs do not depend on a streaming platform.
+
+## Choose your route
+
+| | Viewer extension | Broadcaster OBS dock | Local recording |
+|---|---|---|---|
+| Input | Selected Twitch browser tab | Explicit OBS image/audio sources | A video file and selected audio track |
+| Who starts it | The viewer | The broadcaster | The person analyzing the file |
+| Broadcaster installation needed | No | Yes, on the OBS computer | No |
+| Audio | Optional tab audio, no microphone access | Optional native source filter | Optional selected track |
+
+All routes need the local helper and models below. They produce a private local recap; the viewer extension does not automatically share it in Twitch chat.
 
 ## Install and start
 
@@ -82,6 +108,24 @@ You can also upload a recording, select its time interval and audio track, and a
 | Extension pairing fails | Keep the helper running and copy its current connection code again. |
 | No HUD readings | Install OCR, select a matching profile, and check the game crop and HUD positions. Unsupported or unreadable fields are omitted. |
 | Gaps or delayed results | Reduce GPU load; keep the helper and source tab open. Busy intervals may be skipped. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Twitch tab extension] --> H[Loopback helper]
+    O[OBS selected sources] --> H
+    F[Local recording] --> H
+    H --> V[Crop and masks → Qwen3-VL + OCR]
+    H --> A[Optional audio → Whisper → exact excerpt selection]
+    V --> R[Timestamped recap and evidence]
+    A --> R
+    R --> U[Inspect, correct, hide or restore]
+```
+
+Vision receives images and visual context, while a separate speech pass selects existing transcript excerpts. Speech cannot overwrite HUD facts. The selected source may contain several speakers; CatchUp does not identify who spoke. Bounded buffers retain recent input while inference is busy, and the recap reports detected gaps rather than claiming uninterrupted coverage.
+
+For verification scope and model versions, see [LOCAL_VERIFICATION.json](docs/LOCAL_VERIFICATION.json). Short actual-Twitch and installed-OBS tests are available; two-hour on-air stability, minimum hardware and independent live-game transcription accuracy have not been established. Run the behavioral tests with `npm test`; [evaluation/README.md](evaluation/README.md) covers optional private integration checks.
 
 ## Data and licensing
 
